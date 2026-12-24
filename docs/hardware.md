@@ -1,13 +1,14 @@
 # Hardware
 
 Values come from the linked vendor pages unless stated otherwise. Tested so far: the
-board with its camera, see [experiment 0001](experiments/0001-camera-sensor.md).
+board with its camera ([experiment 0001](experiments/0001-camera-sensor.md)) and the flash
+unit ([experiment 0002](experiments/0002-flash-unit.md)).
 
 | Part | Model | Connection |
 | --- | --- | --- |
 | Microcontroller | DFRobot FireBeetle 2 ESP32-S3-U (DFR0975-U) | – |
 | Camera | GC2145, supplied with the board | Board camera connector |
-| Flash | M5Stack Unit FlashLight | GPIO, 5 V supply |
+| Flash | M5Stack Unit FlashLight | GPIO12, powered from `VCC` |
 | Trigger | Push button | GPIO |
 | Printer | Zebra ZQ610 with Wi-Fi, 50 mm continuous paper | [Open](architecture.md#open-points) |
 
@@ -48,8 +49,17 @@ and power-down are fixed on the board and use no GPIO.
 The [flash unit](https://docs.m5stack.com/en/unit/Unit_FlashLight) has its own AW3641
 driver, so a GPIO only carries the control signal.
 
-- It needs a stable 5 V supply, also when running on battery.
-- An internal switch selects flash or torch mode.
+- M5Stack specifies a 5 V supply. The
+  [driver](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/FlashLight/FLASHLEDDRIVER_2019-07-01.PDF)
+  accepts 2.8 to 5.5 V, and needs at least 1.3 V for a high signal.
+- The number of short pulses on the signal selects the brightness: 1 pulse is 100 %,
+  8 pulses are 30 %. Calculated from the
+  [unit's schematic](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/606/UNIT-FlashLight_sch_01.png),
+  100 % is 584 mA through the LED. At a low supply voltage the driver draws twice as much.
+- A flash ends after 180 to 310 ms, but the LED then stays on at a lower current until the
+  signal goes low. The firmware must always switch it off.
+- A switch inside the case selects flash or torch mode. The firmware cannot read it, and
+  its position is not confirmed yet.
 - M5Stack recommends 8 to 15 seconds between flashes to avoid overheating.
 
 ## Printer
@@ -63,4 +73,24 @@ We have not confirmed that this printer supports it.
 
 ## Wiring and power
 
-Not defined yet, except for the [camera](#camera). See [open points](architecture.md#open-points).
+The camera uses the [camera connector](#camera). The flash unit is wired like this:
+
+| Flash unit | Board |
+| --- | --- |
+| GND (black) | GND |
+| 5V (red) | VCC |
+| Signal (yellow) | D12 (GPIO12) |
+| White | Not connected |
+
+GPIO12 is not used by the camera or the board's buttons and LED, does not affect booting,
+and does not go high at power-up
+([ESP32-S3 datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf),
+table 2-2).
+
+**`VCC` is probably not 5 V:** in the V1.3 schematic it comes from the
+[ETA6003 charger](https://files.waveshare.com/upload/3/3f/ETA6003.pdf), which delivers 4.5 V
+at most. The [DFRobot wiki](https://wiki.dfrobot.com/DFR0975-U/) says it carries the USB
+voltage instead. Not measured yet.
+
+The button and the battery are not defined yet, see
+[open points](architecture.md#open-points).

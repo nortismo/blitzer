@@ -31,3 +31,4 @@ Result and Conclusion. Include measured values, and keep failed attempts. The co
 `experiments/` at the top of the repository, in a folder with the same name.
 
 - [0001: Camera sensor](experiments/0001-camera-sensor.md)
+- [0002: Flash unit](experiments/0002-flash-unit.md)

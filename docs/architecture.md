@@ -61,7 +61,7 @@ sequenceDiagram
 | Printer connection | Wi-Fi or Bluetooth LE? | Print a test ticket from the ESP32 over Wi-Fi |
 | Wi-Fi network | Mobile hotspot or ESP32 as access point? | Try the hotspot first, then compare reliability |
 | Printer language | Which one suits the ticket image best? | Compare test prints |
-| Wiring | Which GPIOs are free for button and flash? | Check the board's pinout |
+| Wiring | Which GPIO is free for the button? | Check the board's pinout |
 | Power | What powers the board and the 5 V flash? | Measure consumption, then choose a battery |
 
 **Printer connection:** Wi-Fi is the first choice, because it is fast and can be tested
