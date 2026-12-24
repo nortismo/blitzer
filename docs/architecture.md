@@ -57,5 +57,5 @@ sequenceDiagram
 | Topic | Question | How to answer it |
 | --- | --- | --- |
 | Flash | Does the flash overlap with the camera exposure? | Take test photos with different timing |
-| Printer recovery | Does printing work again after either device restarts or sleeps, and are paper problems reported? | Restart both, let the printer sleep, open the cover |
+| Printer recovery | Does printing work again after the printer restarts or sleeps, and are paper problems reported? | Restart the printer, let it sleep, open the cover |
 | Power | What powers the board and the 5 V flash? | Measure consumption, then choose a battery |
