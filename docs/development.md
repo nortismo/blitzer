@@ -11,12 +11,14 @@ catch the problem, and run the slower ones before calling the work finished.
 | Format and lint | Style problems, common mistakes | Agent, pipeline | Planned |
 | Tests on the PC | Errors in logic that needs no hardware | Agent, pipeline | Planned |
 | Ticket preview as PNG | Layout and dithering problems, without using paper | Agent looks at the image, user judges the result | Planned |
-| Firmware build | Compiler errors, firmware too large | Agent, pipeline | Toolchain ready, no firmware yet |
-| Flash and read the serial log | Crashes, driver and timing problems | Agent, with the board connected | Planned |
+| Firmware build | Compiler errors, firmware too large | Agent, pipeline | Works locally for experiments |
+| Flash and read the serial log | Crashes, driver and timing problems | Agent, with the board connected | Works |
 | Test on the device | Flash, photo and print quality | User, guided by the agent | Planned |
 
 Each loop is added together with the first code that needs it. The agent cannot use the
-interactive `idf.py monitor`, so reading the log needs a small script that stops by itself.
+interactive `idf.py monitor`. Instead, [read_board.py](../tools/read_board.py) resets the
+board, prints the log, saves the images it receives and stops at a line starting with
+`DONE` or after a timeout.
 
 ## Pipeline
 

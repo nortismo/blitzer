@@ -1,0 +1,10 @@
+# ESP-IDF build output and downloaded components
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+
+# Photos and logs received from the board; may show people
+captures/
+
+__pycache__/

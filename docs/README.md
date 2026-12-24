@@ -6,7 +6,7 @@
 | [hardware.md](hardware.md) | Parts, constraints, wiring, power | Updated to match the device |
 | [development.md](development.md) | Feedback loops, pipeline, commit rules | Updated to match how we work |
 | [decisions/](decisions/) | Why we made important choices | Added to, never rewritten |
-| `experiments/` | Hardware tests: question, setup, result | Added to; created with the first test |
+| [experiments/](experiments/) | Hardware tests: question, setup, result | Added to |
 
 ## Rules
 
@@ -27,4 +27,7 @@ record and set the status of the old one to "Superseded by NNNN".
 ## Experiments
 
 Each test gets a file named `NNNN-short-title.md` with the sections Question, Setup,
-Result and Conclusion. Include measured values, and keep failed attempts.
+Result and Conclusion. Include measured values, and keep failed attempts. The code is in
+`experiments/` at the top of the repository, in a folder with the same name.
+
+- [0001: Camera sensor](experiments/0001-camera-sensor.md)

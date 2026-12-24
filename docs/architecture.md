@@ -1,6 +1,6 @@
 # Architecture
 
-This is the planned design. No firmware exists yet.
+This is the planned design. So far only [experiments](experiments/) exist, no firmware.
 
 ## Goals
 
@@ -57,7 +57,6 @@ sequenceDiagram
 
 | Topic | Question | How to answer it |
 | --- | --- | --- |
-| Camera | Which sensor do we have? | Read the sensor ID in the first camera test |
 | Flash | Does the flash overlap with the camera exposure? | Take test photos with different timing |
 | Printer connection | Wi-Fi or Bluetooth LE? | Print a test ticket from the ESP32 over Wi-Fi |
 | Wi-Fi network | Mobile hotspot or ESP32 as access point? | Try the hotspot first, then compare reliability |
