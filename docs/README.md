@@ -7,6 +7,7 @@
 | [development.md](development.md) | Feedback loops, pipeline, commit rules | Updated to match how we work |
 | [decisions/](decisions/) | Why we made important choices | Added to, never rewritten |
 | [experiments/](experiments/) | Hardware tests: question, setup, result | Added to |
+| [openspec/](../openspec/) | Specs of the firmware and planned changes | Through the OpenSpec skills |
 
 ## Rules
 
