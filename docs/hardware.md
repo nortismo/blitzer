@@ -1,15 +1,16 @@
 # Hardware
 
 Values come from the linked vendor pages unless stated otherwise. Tested so far: the
-board with its camera ([experiment 0001](experiments/0001-camera-sensor.md)) and the flash
-unit ([experiment 0002](experiments/0002-flash-unit.md)).
+board with its camera ([experiment 0001](experiments/0001-camera-sensor.md)), the flash
+unit ([experiment 0002](experiments/0002-flash-unit.md)) and the button
+([experiment 0003](experiments/0003-button.md)).
 
 | Part | Model | Connection |
 | --- | --- | --- |
 | Microcontroller | DFRobot FireBeetle 2 ESP32-S3-U (DFR0975-U) | – |
 | Camera | GC2145, supplied with the board | Board camera connector |
 | Flash | M5Stack Unit FlashLight | GPIO12, powered from `VCC` |
-| Trigger | Push button | GPIO |
+| Trigger | Arcade button, 33 mm, with LED | GPIO14 |
 | Printer | Zebra ZQ610 with Wi-Fi, 50 mm continuous paper | [Open](architecture.md#open-points) |
 
 ## Microcontroller
@@ -62,6 +63,18 @@ driver, so a GPIO only carries the control signal.
   its position is not confirmed yet.
 - M5Stack recommends 8 to 15 seconds between flashes to avoid overheating.
 
+## Button
+
+The [button](https://www.bastelgarage.ch/arcade-taster-button-beleuchtet-33mm-rot) contains a
+microswitch and an LED with separate contacts.
+
+- **Switch:** `COM` and contact 4 are connected while the button is pressed. Contact 2 stays
+  free; by the usual numbering it is the normally closed one.
+- **Bounce:** the contact needs up to 7 ms to settle. A debounce time of 20 ms works, see
+  [experiment 0003](experiments/0003-button.md).
+- **LED:** not used yet. Its two contacts are on the flat sides of the switch. The shop
+  specifies 5 to 12 V, with the resistor already fitted.
+
 ## Printer
 
 The ZQ610 prints about 384 dots across (48 mm at 203 dpi). On continuous paper, tickets
@@ -92,5 +105,18 @@ table 2-2).
 at most. The [DFRobot wiki](https://wiki.dfrobot.com/DFR0975-U/) says it carries the USB
 voltage instead. Not measured yet.
 
-The button and the battery are not defined yet, see
-[open points](architecture.md#open-points).
+The button is wired like this. The two cables can be swapped:
+
+| Button | Board |
+| --- | --- |
+| `COM` | GND |
+| 4 | D10 (GPIO14) |
+
+**`D14` on the board is GPIO47, not GPIO14.** GPIO14 is free: the
+[V1.3 schematic](https://dfimg.dfrobot.com/wiki/24276/DFR0975-U_firebeetle-esp32-s3-u_schematics_V1.3.zip)
+connects it only to the pin header and the unused display connector. It does not affect
+booting. At power-up it is low for about 60 µs, which is harmless with a button to ground
+(datasheet, tables 2-2 and 2-9). The internal pull-up of about 45 kOhm (table 5-4) is enough
+for short cables; long ones are not tested.
+
+The battery is not defined yet, see [open points](architecture.md#open-points).

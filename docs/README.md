@@ -32,3 +32,4 @@ Result and Conclusion. Include measured values, and keep failed attempts. The co
 
 - [0001: Camera sensor](experiments/0001-camera-sensor.md)
 - [0002: Flash unit](experiments/0002-flash-unit.md)
+- [0003: Button](experiments/0003-button.md)
