@@ -1,0 +1,42 @@
+{
+  "name": "blitzer",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "ubuntu",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+
+  "runArgs": [
+    // Share the host network, so the printer is reachable as from the host.
+    "--network=host",
+    // Allow USB serial devices only: 166 = ttyACM (native USB), 188 = ttyUSB (adapters).
+    "--device-cgroup-rule=c 166:* rmw",
+    "--device-cgroup-rule=c 188:* rmw"
+  ],
+
+  "mounts": [
+    // Live view of /dev, so the board can be unplugged and replugged.
+    "source=/dev,target=/dev,type=bind",
+    // Keep logins and Claude's memory across container rebuilds.
+    "source=blitzer-claude,target=/home/ubuntu/.claude,type=volume",
+    "source=blitzer-gh,target=/home/ubuntu/.config/gh,type=volume"
+  ],
+
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/ubuntu/.claude"
+  },
+
+  "postCreateCommand": "npm install -g @fission-ai/openspec@2.4.2",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "ms-vscode.cpptools"
+      ]
+    }
+  }
+}
