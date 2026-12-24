@@ -23,6 +23,7 @@ record and set the status of the old one to "Superseded by NNNN".
 - [0001: Use ESP-IDF](decisions/0001-use-esp-idf.md)
 - [0002: Develop in a devcontainer](decisions/0002-develop-in-devcontainer.md)
 - [0003: Experiments first, then specs](decisions/0003-experiments-before-specs.md)
+- [0004: Print over the ESP32's own Wi-Fi](decisions/0004-print-over-own-wifi.md)
 
 ## Experiments
 
@@ -33,3 +34,4 @@ Result and Conclusion. Include measured values, and keep failed attempts. The co
 - [0001: Camera sensor](experiments/0001-camera-sensor.md)
 - [0002: Flash unit](experiments/0002-flash-unit.md)
 - [0003: Button](experiments/0003-button.md)
+- [0004: Printer](experiments/0004-printer.md)

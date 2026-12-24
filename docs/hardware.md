@@ -2,8 +2,9 @@
 
 Values come from the linked vendor pages unless stated otherwise. Tested so far: the
 board with its camera ([experiment 0001](experiments/0001-camera-sensor.md)), the flash
-unit ([experiment 0002](experiments/0002-flash-unit.md)) and the button
-([experiment 0003](experiments/0003-button.md)).
+unit ([experiment 0002](experiments/0002-flash-unit.md)), the button
+([experiment 0003](experiments/0003-button.md)) and the printer
+([experiment 0004](experiments/0004-printer.md)).
 
 | Part | Model | Connection |
 | --- | --- | --- |
@@ -11,7 +12,7 @@ unit ([experiment 0002](experiments/0002-flash-unit.md)) and the button
 | Camera | GC2145, supplied with the board | Board camera connector |
 | Flash | M5Stack Unit FlashLight | GPIO12, powered from `VCC` |
 | Trigger | Arcade button, 33 mm, with LED | GPIO14 |
-| Printer | Zebra ZQ610 with Wi-Fi, 50 mm continuous paper | [Open](architecture.md#open-points) |
+| Printer | Zebra ZQ610 with Wi-Fi, 50 mm continuous paper | Wi-Fi network of the ESP32 |
 
 ## Microcontroller
 
@@ -80,9 +81,13 @@ microswitch and an LED with separate contacts.
 The ZQ610 prints about 384 dots across (48 mm at 203 dpi). On continuous paper, tickets
 can have any length.
 
-Zebra documents printing over Bluetooth LE in an
-[application note](https://www.zebra.com/content/dam/support-dam/en/documentation/unrestricted/application-notes/AppNote-BlueToothLE-v4.pdf).
-We have not confirmed that this printer supports it.
+It joins the Wi-Fi network of the ESP32 and accepts ZPL on TCP port 9100, see
+[decision 0004](decisions/0004-print-over-own-wifi.md). According to the
+[user guide](https://www.zebra.com/content/dam/zebra_new_ia/en-us/manuals/printers/mobile/zq600/zq610-zq620-ug-en.pdf),
+it sleeps after 20 minutes without use and wakes up over Wi-Fi. We have not tested this.
+
+The ZPL and settings commands are in Zebra's
+[programming guide](https://www.zebra.com/content/dam/support-dam/en/documentation/unrestricted/guide/software/zpl-zbi2-pg-en.pdf).
 
 ## Wiring and power
 

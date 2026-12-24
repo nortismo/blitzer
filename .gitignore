@@ -8,3 +8,6 @@ sdkconfig.old
 captures/
 
 __pycache__/
+
+# Wi-Fi name and password
+wifi_secrets.h
