@@ -1,0 +1,30 @@
+# Documentation
+
+| Where | What it contains | How it changes |
+| --- | --- | --- |
+| [architecture.md](architecture.md) | Goals, building blocks, runtime flow, open points | Updated to match the system |
+| [hardware.md](hardware.md) | Parts, constraints, wiring, power | Updated to match the device |
+| [development.md](development.md) | Feedback loops, pipeline, commit rules | Updated to match how we work |
+| [decisions/](decisions/) | Why we made important choices | Added to, never rewritten |
+| `experiments/` | Hardware tests: question, setup, result | Added to; created with the first test |
+
+## Rules
+
+1. Every fact has one home. Other files link to it.
+2. A change is finished only when the affected docs are updated in the same commit.
+3. Create a file only when there is something to put in it.
+
+## Decisions
+
+Each decision is a short Architecture Decision Record (ADR) named `NNNN-short-title.md`,
+with the sections Context, Decision and Consequences. To change a decision, write a new
+record and set the status of the old one to "Superseded by NNNN".
+
+- [0001: Use ESP-IDF](decisions/0001-use-esp-idf.md)
+- [0002: Develop in a devcontainer](decisions/0002-develop-in-devcontainer.md)
+- [0003: Experiments first, then specs](decisions/0003-experiments-before-specs.md)
+
+## Experiments
+
+Each test gets a file named `NNNN-short-title.md` with the sections Question, Setup,
+Result and Conclusion. Include measured values, and keep failed attempts.
