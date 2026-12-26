@@ -3,14 +3,16 @@
 Values come from the linked vendor pages unless stated otherwise. Tested so far: the
 board with its camera ([experiment 0001](experiments/0001-camera-sensor.md)), the flash
 unit ([experiment 0002](experiments/0002-flash-unit.md)), the button
-([experiment 0003](experiments/0003-button.md)) and the printer
-([experiment 0004](experiments/0004-printer.md)).
+([experiment 0003](experiments/0003-button.md)), the printer
+([experiment 0004](experiments/0004-printer.md)) and the rotating light
+([experiment 0006](experiments/0006-rotating-light.md)).
 
 | Part | Model | Connection |
 | --- | --- | --- |
 | Microcontroller | DFRobot FireBeetle 2 ESP32-S3-U (DFR0975-U) | – |
 | Camera | GC2145, supplied with the board | Board camera connector |
 | Flash | M5Stack Unit FlashLight | GPIO12, powered from `VCC` |
+| Rotating light | Miniature with small LEDs, type unknown | GPIO13, which also powers it |
 | Trigger | Arcade button, 33 mm, with LED | GPIO14 |
 | Printer | Zebra ZQ610 with Wi-Fi, 50 mm continuous paper | Wi-Fi network of the ESP32 |
 
@@ -71,6 +73,19 @@ The firmware flashes at 50 % for 200 ms. It then waits 15 seconds before the nex
 after every start, because it cannot know when the last flash was. A press during this time prints
 without flash, see [decision 0006](decisions/0006-print-without-flash-during-the-pause.md).
 
+## Rotating light
+
+The type is unknown. It works with 3.3 V and runs as soon as it has power, see
+[experiment 0006](experiments/0006-rotating-light.md). GPIO13 supplies it directly: high is on, low
+is off. During a start the pin is not driven, so the light stays dark.
+
+**The current is not measured,** but even the weakest setting of the pin kept the level high, so it is
+probably small. A pin typically delivers up to 40 mA at its strongest setting
+([datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf),
+table 5-4); the firmware uses the weaker default. More can damage the pin permanently. If the light is
+darker than on `3V3`, the board restarts, or the log shows signal 0 while the light is on, unplug it and
+switch its supply with a transistor instead.
+
 ## Button
 
 The [button](https://www.bastelgarage.ch/arcade-taster-button-beleuchtet-33mm-rot) contains a
@@ -116,6 +131,15 @@ table 2-2).
 [ETA6003 charger](https://files.waveshare.com/upload/3/3f/ETA6003.pdf), which delivers 4.5 V
 at most. The [DFRobot wiki](https://wiki.dfrobot.com/DFR0975-U/) says it carries the USB
 voltage instead. Not measured yet.
+
+The rotating light is wired like this. GPIO13 is free, does not affect booting, and is low for about
+60 µs at power-up, never high (datasheet, table 2-2):
+
+| Rotating light | Board |
+| --- | --- |
+| Brown | GND |
+| Red | D11 (GPIO13) |
+| Yellow | Not connected; insulate the end |
 
 The button is wired like this. The two cables can be swapped:
 

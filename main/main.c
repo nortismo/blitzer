@@ -1,4 +1,5 @@
-// Blitzer: one press of the button takes a photo and prints a ticket.
+// Blitzer: a short press of the button takes a photo and prints a ticket, a long press toggles
+// the rotating light.
 
 #include "capture.h"
 #include "esp_check.h"
@@ -6,6 +7,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "printer.h"
+#include "rotating_light.h"
 #include "sequence.h"
 #include "ticket.h"
 #include "trigger.h"
@@ -76,7 +78,8 @@ static void handle_press(job_t *job, int64_t pressed)
 static esp_err_t start(job_t *job)
 {
     ESP_RETURN_ON_ERROR(capture_init_flash(), TAG, "flash pin");
-    ESP_RETURN_ON_ERROR(trigger_start(), TAG, "button");
+    ESP_RETURN_ON_ERROR(rotating_light_init(), TAG, "rotating light");
+    ESP_RETURN_ON_ERROR(trigger_start(rotating_light_toggle), TAG, "button");
     job->work = heap_caps_malloc(TICKET_PHOTO_BYTES, MALLOC_CAP_SPIRAM);
     job->dots = heap_caps_malloc(TICKET_DOTS_BYTES, MALLOC_CAP_SPIRAM);
     ESP_RETURN_ON_FALSE(job->work && job->dots, ESP_ERR_NO_MEM, TAG, "memory");

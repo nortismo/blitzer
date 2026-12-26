@@ -26,7 +26,8 @@ target_link_libraries(test_ticket ticket unity)
 add_test(NAME ticket COMMAND test_ticket)
 
 add_executable(test_trigger test_trigger.c
-               ${COMPONENTS}/trigger/debounce.c ${COMPONENTS}/trigger/press_rules.c
+               ${COMPONENTS}/trigger/debounce.c ${COMPONENTS}/trigger/press_length.c
+               ${COMPONENTS}/trigger/press_rules.c
                ${COMPONENTS}/../main/sequence.c)
 target_include_directories(test_trigger PRIVATE ${COMPONENTS}/trigger/include
                            ${COMPONENTS}/../main)

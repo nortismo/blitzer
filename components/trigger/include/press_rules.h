@@ -1,4 +1,4 @@
-// Decides whether a press starts a ticket. Plain C, tested on the PC.
+// Decides whether a short press starts a ticket. Plain C, tested on the PC.
 #pragma once
 
 #include <stdbool.h>
@@ -23,8 +23,12 @@ typedef struct {
     bool printer_connected;
 } press_rules_t;
 
-// Makes the device busy if the press is accepted. Set STATE_READY after the ticket.
-press_t press_rules_press(press_rules_t *rules);
+// What would happen to a press now. Keep the result when a press begins.
+press_t press_rules_judge(const press_rules_t *rules);
 
-// Whether the ready light is on: only while a press would be accepted.
+// Call it when a short press ends, with the judgement from its beginning. It must be accepted
+// at both times. Makes the device busy if it is. Set STATE_READY after the ticket.
+press_t press_rules_press(press_rules_t *rules, press_t begin);
+
+// Whether the ready light is on: only while a short press would be accepted.
 bool press_rules_light(const press_rules_t *rules);

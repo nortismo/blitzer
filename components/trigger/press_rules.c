@@ -1,6 +1,6 @@
 #include "press_rules.h"
 
-static press_t judge(const press_rules_t *rules)
+press_t press_rules_judge(const press_rules_t *rules)
 {
     switch (rules->state) {
         case STATE_STARTING:
@@ -14,9 +14,9 @@ static press_t judge(const press_rules_t *rules)
     }
 }
 
-press_t press_rules_press(press_rules_t *rules)
+press_t press_rules_press(press_rules_t *rules, press_t begin)
 {
-    const press_t press = judge(rules);
+    const press_t press = begin == PRESS_ACCEPTED ? press_rules_judge(rules) : begin;
     if (press == PRESS_ACCEPTED) {
         rules->state = STATE_BUSY;
     }
@@ -25,5 +25,5 @@ press_t press_rules_press(press_rules_t *rules)
 
 bool press_rules_light(const press_rules_t *rules)
 {
-    return judge(rules) == PRESS_ACCEPTED;
+    return press_rules_judge(rules) == PRESS_ACCEPTED;
 }
