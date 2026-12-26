@@ -2,11 +2,12 @@
 
 | Where | What it contains | How it changes |
 | --- | --- | --- |
-| [architecture.md](architecture.md) | Goals, building blocks, runtime flow, open points | Updated to match the system |
+| [architecture.md](architecture.md) | Goals, building blocks, runtime flow | Updated to match the system |
 | [hardware.md](hardware.md) | Parts, constraints, wiring, power | Updated to match the device |
 | [development.md](development.md) | Feedback loops, pipeline, commit rules | Updated to match how we work |
 | [decisions/](decisions/) | Why we made important choices | Added to, never rewritten |
 | [experiments/](experiments/) | Hardware tests: question, setup, result | Added to |
+| [GitHub issues](https://github.com/nortismo/blitzer/issues) | Open decisions, planned work, postponed tests | Updated with every change |
 | [openspec/](../openspec/) | Specs of the firmware and planned changes | Through the OpenSpec skills |
 
 ## Rules
@@ -25,6 +26,7 @@ record and set the status of the old one to "Superseded by NNNN".
 - [0002: Develop in a devcontainer](decisions/0002-develop-in-devcontainer.md)
 - [0003: Experiments first, then specs](decisions/0003-experiments-before-specs.md)
 - [0004: Print over the ESP32's own Wi-Fi](decisions/0004-print-over-own-wifi.md)
+- [0005: Draw the whole ticket in the firmware](decisions/0005-draw-the-whole-ticket.md)
 
 ## Experiments
 

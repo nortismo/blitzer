@@ -1,0 +1,10 @@
+menu "Blitzer printer"
+
+    config BLITZER_PRINTER_PORT
+        int "TCP port of the printer"
+        range 1 65535
+        default 9100
+        help
+            A wrong port simulates a printer that does not accept tickets.
+
+endmenu

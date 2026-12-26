@@ -27,6 +27,9 @@ The sensor is a GC2145 with up to 1600 x 1200 pixels, confirmed by
 other sensors, so a replacement may differ. The GC2145 delivers raw pixels, not JPEG.
 Resolution is not critical, because the printer has far fewer dots.
 
+**Mounting:** the camera must sit upright, because the firmware does not turn the photo. In
+[experiment 0005](experiments/0005-photo-print.md) it was upside down.
+
 **Power:** boards up to V1.1 have an AXP313A chip that the firmware must switch on. Later
 boards supply the camera from fixed regulators that are always on. Ours has no AXP313A.
 
@@ -124,4 +127,7 @@ booting. At power-up it is low for about 60 µs, which is harmless with a button
 (datasheet, tables 2-2 and 2-9). The internal pull-up of about 45 kOhm (table 5-4) is enough
 for short cables; long ones are not tested.
 
-The battery is not defined yet, see [open points](architecture.md#open-points).
+The LED `21/D13` on the board (GPIO21) is the ready light: it is on only while a press prints
+a ticket.
+
+The battery is not defined yet, see [issue 6](https://github.com/nortismo/blitzer/issues/6).

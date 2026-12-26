@@ -1,0 +1,3 @@
+idf_component_register(SRCS "debounce.c" "press_rules.c" "trigger.c"
+                       INCLUDE_DIRS "include"
+                       PRIV_REQUIRES esp_driver_gpio esp_timer)
