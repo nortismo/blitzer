@@ -29,6 +29,9 @@ when the task touches it: [docs/hardware.md](docs/hardware.md) for parts and wir
 2. Plan features with OpenSpec. The user reviews the proposal before any code is written.
 3. Implement in small steps, then test on the hardware together with the user.
 4. Record important choices as a decision in `docs/decisions/`, after the user agrees.
+5. Archive the OpenSpec change in the same pull request that implements it, or in the same push
+   when working on `main`. First move every open task to a [GitHub issue](#open-points) and note
+   the issue numbers in its `tasks.md`. Do not tick tasks that were not checked.
 
 Follow the documentation rules in [docs/README.md](docs/README.md). In particular, update
 the affected docs in the same commit as the change.
