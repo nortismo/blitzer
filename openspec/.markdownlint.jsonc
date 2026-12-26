@@ -1,0 +1,6 @@
+{
+  "MD013": false,
+  // The OpenSpec template has no blank line between a heading and its text.
+  "MD022": false,
+  "MD032": false
+}
