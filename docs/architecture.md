@@ -1,7 +1,8 @@
 # Architecture
 
 Everything described here is implemented. The rotating light and the long press work
-on the device, with some tests still open, see [issue 10](https://github.com/nortismo/blitzer/issues/10). The flash is not yet matched to the exposure of the
+on the device, with some tests still open, see [issue 10](https://github.com/nortismo/blitzer/issues/10). The same applies to the ready light in the
+button, see [issue 7](https://github.com/nortismo/blitzer/issues/7). The flash is not yet matched to the exposure of the
 photo, see [issue 3](https://github.com/nortismo/blitzer/issues/3).
 
 ## Goals
@@ -31,8 +32,8 @@ Each part is a component in [components/](../components/). [main/](../main/) con
 
 | Part | Responsibility |
 | --- | --- |
-| Trigger | Read the button, tell short from long presses, decide whether a short press counts, show with an LED that the device is ready |
-| Capture | Fire the flash and keep the pause between flashes, deliver a photo |
+| Trigger | Read the button, tell short from long presses, decide whether a short press counts, show with the ready light what it would do |
+| Capture | Fire the flash, keep the pause between flashes and tell when it is over, deliver a photo |
 | Rotating light | Switch the light on and off, off after every start |
 | Ticket | Turn a photo and German text into a printable black-and-white image |
 | Printer | Provide the Wi-Fi network, send the ticket, report errors |
@@ -41,7 +42,8 @@ The ticket part and the rules for presses do not depend on the hardware. They al
 PC, with tests and a [preview of the ticket](development.md#ticket-preview).
 
 The button is watched by a task of its own, so that a press during a ticket is noticed and
-ignored. A long press toggles the rotating light from this task, so it works at any time. After the
+ignored. A long press toggles the rotating light from this task, so it works at any time. The same task
+controls the ready light, see [decision 0008](decisions/0008-show-the-flash-pause-with-the-ready-light.md). After the
 release of a short press, see [decision 0007](decisions/0007-take-the-photo-on-release.md), the main task fires the flash, takes the photo, draws the ticket and
 sends it. If the printer does not take the ticket within 15 seconds, the ticket is dropped.
 

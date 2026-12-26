@@ -41,6 +41,11 @@ esp_err_t capture_init_flash(void)
     return flash_init();
 }
 
+bool capture_flash_ready(void)
+{
+    return flash_ready();
+}
+
 int capture_flash_level(void)
 {
     return flash_level();

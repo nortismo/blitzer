@@ -7,9 +7,10 @@
 #include "esp_err.h"
 #include "press_rules.h"
 
-// Calls on_long_press for each long press, in any state. It runs in the task that watches the
-// button, so it must return within a few milliseconds.
-esp_err_t trigger_start(void (*on_long_press)(void));
+// Asks flash_ready whether a photo would get a flash, to show it with the ready light.
+// Calls on_long_press for each long press, in any state. Both run in the task that watches
+// the button, so they must return within a few milliseconds.
+esp_err_t trigger_start(void (*on_long_press)(void), bool (*flash_ready)(void));
 void trigger_set_state(state_t state);
 void trigger_set_printer(bool connected);
 

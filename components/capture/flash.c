@@ -51,6 +51,14 @@ esp_err_t flash_init(void)
     return esp_timer_create(&timer, &off_timer);
 }
 
+bool flash_ready(void)
+{
+    portENTER_CRITICAL(&lock);
+    const bool ready = flash_rules_ready(&rules, esp_timer_get_time());
+    portEXIT_CRITICAL(&lock);
+    return ready;
+}
+
 bool flash_fire(void)
 {
     const int64_t now = esp_timer_get_time();

@@ -3,6 +3,7 @@
 #include "debounce.h"
 #include "press_length.h"
 #include "press_rules.h"
+#include "ready_light.h"
 #include "sequence.h"
 #include "unity.h"
 
@@ -206,6 +207,56 @@ static void test_light(void)
     }
 }
 
+static void test_light_modes(void)
+{
+    TEST_ASSERT_EQUAL(LIGHT_OFF, ready_light_mode(false, false));
+    TEST_ASSERT_EQUAL(LIGHT_OFF, ready_light_mode(false, true));
+    TEST_ASSERT_EQUAL(LIGHT_BLINKING, ready_light_mode(true, false));
+    TEST_ASSERT_EQUAL(LIGHT_ON, ready_light_mode(true, true));
+}
+
+static void test_steady_light(void)
+{
+    ready_light_t light = {.mode = LIGHT_OFF};
+    for (uint32_t ms = 0; ms < 3000; ms += 10) {
+        TEST_ASSERT_FALSE(ready_light_sample(&light, LIGHT_OFF, ms));
+    }
+    for (uint32_t ms = 3000; ms < 6000; ms += 10) {
+        TEST_ASSERT_TRUE(ready_light_sample(&light, LIGHT_ON, ms));
+    }
+}
+
+static void check_blinking(ready_light_t *light, uint32_t start_ms)
+{
+    for (uint32_t ms = 0; ms < 3000; ms += 10) {
+        TEST_ASSERT_EQUAL(ms % 1000 < 500,
+                          ready_light_sample(light, LIGHT_BLINKING, start_ms + ms));
+    }
+}
+
+static void test_blinking_light(void)
+{
+    ready_light_t light = {.mode = LIGHT_OFF};
+    check_blinking(&light, 12340);
+    // The pause ends during a dark phase.
+    TEST_ASSERT_FALSE(ready_light_sample(&light, LIGHT_BLINKING, 12340 + 3600));
+    TEST_ASSERT_TRUE(ready_light_sample(&light, LIGHT_ON, 12340 + 3610));
+}
+
+static void test_blinking_restarts_after_ticket(void)
+{
+    ready_light_t light = {.mode = LIGHT_OFF};
+    check_blinking(&light, 1000);
+    TEST_ASSERT_FALSE(ready_light_sample(&light, LIGHT_OFF, 4000));
+    check_blinking(&light, 6780);
+}
+
+static void test_blinking_while_time_overflows(void)
+{
+    ready_light_t light = {.mode = LIGHT_OFF};
+    check_blinking(&light, UINT32_MAX - 1200);
+}
+
 typedef struct {
     bool photo_works;
     bool sending_works;
@@ -273,6 +324,11 @@ int main(void)
     RUN_TEST(test_held_from_busy_to_ready);
     RUN_TEST(test_printer_changes_during_press);
     RUN_TEST(test_light);
+    RUN_TEST(test_light_modes);
+    RUN_TEST(test_steady_light);
+    RUN_TEST(test_blinking_light);
+    RUN_TEST(test_blinking_restarts_after_ticket);
+    RUN_TEST(test_blinking_while_time_overflows);
     RUN_TEST(test_sequence);
     RUN_TEST(test_no_photo_no_ticket);
     RUN_TEST(test_failed_ticket_is_dropped);

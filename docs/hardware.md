@@ -4,8 +4,9 @@ Values come from the linked vendor pages unless stated otherwise. Tested so far:
 board with its camera ([experiment 0001](experiments/0001-camera-sensor.md)), the flash
 unit ([experiment 0002](experiments/0002-flash-unit.md)), the button
 ([experiment 0003](experiments/0003-button.md)), the printer
-([experiment 0004](experiments/0004-printer.md)) and the rotating light
-([experiment 0006](experiments/0006-rotating-light.md)).
+([experiment 0004](experiments/0004-printer.md)), the rotating light
+([experiment 0006](experiments/0006-rotating-light.md)) and the LED in the button
+([experiment 0007](experiments/0007-button-led.md)).
 
 | Part | Model | Connection |
 | --- | --- | --- |
@@ -95,8 +96,9 @@ microswitch and an LED with separate contacts.
   free; by the usual numbering it is the normally closed one.
 - **Bounce:** the contact needs up to 7 ms to settle. A debounce time of 20 ms works, see
   [experiment 0003](experiments/0003-button.md).
-- **LED:** not used yet. Its two contacts are on the flat sides of the switch. The shop
-  specifies 5 to 12 V, with the resistor already fitted.
+- **LED:** a [ready light](#wiring-and-power), like the one on the board. Its two contacts are on the flat sides of
+  the switch. The shop specifies 5 to 12 V, with the resistor already fitted. It also lights up on a GPIO
+  with 3.3 V, but not very brightly, see [issue 14](https://github.com/nortismo/blitzer/issues/14). Its current is not measured.
 
 ## Printer
 
@@ -148,6 +150,17 @@ The button is wired like this. The two cables can be swapped:
 | `COM` | GND |
 | 4 | D10 (GPIO14) |
 
+The LED in the button is wired like this:
+
+| LED in the button | Board |
+| --- | --- |
+| One contact | A5 (GPIO11) |
+| The other contact | GND, shared with `COM` and the rotating light |
+
+It only works one way round, and its contacts are not marked. If it stays dark, unplug USB and swap them.
+GPIO11 is free: the V1.3 schematic connects it only to the pin header. It does not affect booting, and is low
+for about 60 µs at power-up, never high (datasheet, table 2-2). GPIO10 (`A4`) is free as well.
+
 **`D14` on the board is GPIO47, not GPIO14.** GPIO14 is free: the
 [V1.3 schematic](https://dfimg.dfrobot.com/wiki/24276/DFR0975-U_firebeetle-esp32-s3-u_schematics_V1.3.zip)
 connects it only to the pin header and the unused display connector. It does not affect
@@ -155,7 +168,15 @@ booting. At power-up it is low for about 60 µs, which is harmless with a button
 (datasheet, tables 2-2 and 2-9). The internal pull-up of about 45 kOhm (table 5-4) is enough
 for short cables; long ones are not tested.
 
-The LED `21/D13` on the board (GPIO21) is the ready light: it is on only while a press prints
-a ticket.
+The **ready light** is the LED `21/D13` on the board (GPIO21) and the LED in the button. Both always show
+the same:
+
+| Light | A short press now |
+| --- | --- |
+| On | prints a ticket with flash |
+| Blinking | prints a ticket without flash, because the flash is pausing |
+| Off | prints nothing |
+
+If only the LED in the button stays dark, check its wiring.
 
 The battery is not defined yet, see [issue 6](https://github.com/nortismo/blitzer/issues/6).

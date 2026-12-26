@@ -29,6 +29,7 @@ record and set the status of the old one to "Superseded by NNNN".
 - [0005: Draw the whole ticket in the firmware](decisions/0005-draw-the-whole-ticket.md)
 - [0006: Print without flash during the pause](decisions/0006-print-without-flash-during-the-pause.md)
 - [0007: Take the photo when the button is released](decisions/0007-take-the-photo-on-release.md)
+- [0008: Show the flash pause with the ready light](decisions/0008-show-the-flash-pause-with-the-ready-light.md)
 
 ## Experiments
 
@@ -42,3 +43,4 @@ Result and Conclusion. Include measured values, and keep failed attempts. The co
 - [0004: Printer](experiments/0004-printer.md)
 - [0005: Photo print](experiments/0005-photo-print.md)
 - [0006: Rotating light](experiments/0006-rotating-light.md)
+- [0007: LED in the button](experiments/0007-button-led.md)

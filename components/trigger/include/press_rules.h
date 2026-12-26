@@ -30,5 +30,5 @@ press_t press_rules_judge(const press_rules_t *rules);
 // at both times. Makes the device busy if it is. Set STATE_READY after the ticket.
 press_t press_rules_press(press_rules_t *rules, press_t begin);
 
-// Whether the ready light is on: only while a short press would be accepted.
+// Whether a short press would be accepted now. The ready light is off otherwise.
 bool press_rules_light(const press_rules_t *rules);

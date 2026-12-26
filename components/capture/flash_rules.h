@@ -15,6 +15,9 @@ typedef struct {
 // Starts with a pause, because a restart hides when the last flash was.
 void flash_rules_init(flash_rules_t *rules, int64_t now_us);
 
+// Whether the flash may fire now.
+bool flash_rules_ready(const flash_rules_t *rules, int64_t now_us);
+
 // Marks the flash as on and returns true if it may fire. Otherwise changes nothing.
 bool flash_rules_fire(flash_rules_t *rules, int64_t now_us);
 

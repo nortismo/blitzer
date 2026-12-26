@@ -8,9 +8,11 @@
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "press_length.h"
+#include "ready_light.h"
 
-#define PIN_BUTTON GPIO_NUM_14  // Pressed = low.
-#define PIN_LIGHT GPIO_NUM_21   // LED 21/D13 on the board.
+#define PIN_BUTTON GPIO_NUM_14      // Pressed = low.
+#define PIN_BOARD_LED GPIO_NUM_21   // LED 21/D13 on the board.
+#define PIN_BUTTON_LED GPIO_NUM_11  // LED in the button, see experiment 0007.
 
 static const char *TAG = "trigger";
 
@@ -18,6 +20,7 @@ static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
 static press_rules_t rules = {.state = STATE_STARTING};
 static QueueHandle_t accepted;
 static void (*long_press)(void);
+static bool (*is_flash_ready)(void);
 
 static bool is_pressed(void)
 {
@@ -27,6 +30,12 @@ static bool is_pressed(void)
 static uint32_t now_ms(void)
 {
     return (uint32_t)(esp_timer_get_time() / 1000);
+}
+
+static void set_light(bool on)
+{
+    gpio_set_level(PIN_BOARD_LED, on);
+    gpio_set_level(PIN_BUTTON_LED, on);
 }
 
 static press_t judge_now(void)
@@ -50,12 +59,30 @@ static void handle_short_press(press_t begin)
     const press_t press = press_rules_press(&rules, begin);
     portEXIT_CRITICAL(&lock);
     if (press == PRESS_ACCEPTED) {
-        gpio_set_level(PIN_LIGHT, 0);
+        set_light(false);
         xQueueOverwrite(accepted, &time);
         ESP_LOGI(TAG, "press accepted");
     } else {
         ESP_LOGW(TAG, "press ignored: %s", REASONS[press]);
     }
+}
+
+static void update_light(void)
+{
+    static const char *const MODES[] = {
+        [LIGHT_OFF] = "off",
+        [LIGHT_BLINKING] = "blinking",
+        [LIGHT_ON] = "on",
+    };
+    static ready_light_t light = {.mode = LIGHT_OFF};
+    portENTER_CRITICAL(&lock);
+    const bool accepted_now = press_rules_light(&rules);
+    portEXIT_CRITICAL(&lock);
+    const light_mode_t mode = ready_light_mode(accepted_now, is_flash_ready());
+    if (mode != light.mode) {
+        ESP_LOGI(TAG, "ready light %s", MODES[mode]);
+    }
+    set_light(ready_light_sample(&light, mode, now_ms()));
 }
 
 static void watch_button(void *arg)
@@ -79,20 +106,18 @@ static void watch_button(void *arg)
             case PRESS_NOTHING:
                 break;
         }
-        portENTER_CRITICAL(&lock);
-        const bool light = press_rules_light(&rules);
-        portEXIT_CRITICAL(&lock);
-        gpio_set_level(PIN_LIGHT, light);
+        update_light();
         xTaskDelayUntil(&wake, pdMS_TO_TICKS(DEBOUNCE_SAMPLE_MS));
     }
 }
 
-esp_err_t trigger_start(void (*on_long_press)(void))
+esp_err_t trigger_start(void (*on_long_press)(void), bool (*flash_ready)(void))
 {
     long_press = on_long_press;
-    ESP_RETURN_ON_ERROR(gpio_set_level(PIN_LIGHT, 0), TAG, "light");
+    is_flash_ready = flash_ready;
+    set_light(false);  // Low before the pins become outputs.
     const gpio_config_t light = {
-        .pin_bit_mask = 1ULL << PIN_LIGHT,
+        .pin_bit_mask = 1ULL << PIN_BOARD_LED | 1ULL << PIN_BUTTON_LED,
         .mode = GPIO_MODE_OUTPUT,
     };
     ESP_RETURN_ON_ERROR(gpio_config(&light), TAG, "light");

@@ -79,7 +79,8 @@ static esp_err_t start(job_t *job)
 {
     ESP_RETURN_ON_ERROR(capture_init_flash(), TAG, "flash pin");
     ESP_RETURN_ON_ERROR(rotating_light_init(), TAG, "rotating light");
-    ESP_RETURN_ON_ERROR(trigger_start(rotating_light_toggle), TAG, "button");
+    ESP_RETURN_ON_ERROR(trigger_start(rotating_light_toggle, capture_flash_ready), TAG,
+                        "button");
     job->work = heap_caps_malloc(TICKET_PHOTO_BYTES, MALLOC_CAP_SPIRAM);
     job->dots = heap_caps_malloc(TICKET_DOTS_BYTES, MALLOC_CAP_SPIRAM);
     ESP_RETURN_ON_FALSE(job->work && job->dots, ESP_ERR_NO_MEM, TAG, "memory");
