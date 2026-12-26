@@ -31,7 +31,7 @@ run_tests() {
     cmake -S test/host -B test/host/build -G Ninja
     cmake --build test/host/build
     ctest --test-dir test/host/build --output-on-failure
-    python3 tools/preview_ticket.py --out test/host/build/ticket.png
+    tools/preview_ticket.py --out test/host/build/ticket.png
 }
 
 case "${1:-}" in

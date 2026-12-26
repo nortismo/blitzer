@@ -1,9 +1,10 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Render the glyphs for the ticket into components/ticket/fonts.c.
 
 Run it only to change sizes or characters; the result is committed.
 """
 
+# The system Python has Pillow; the one of ESP-IDF, first in some shells, has not.
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont

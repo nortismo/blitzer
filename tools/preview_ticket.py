@@ -1,10 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Show on the PC what the device would print for an image.
 
 Without an image, a generated test picture is used. Run tools/check.sh test first; it builds
 the ticket code. Previews of people belong in captures/, which Git ignores.
 """
 
+# The system Python has Pillow; the one of ESP-IDF, first in some shells, has not.
 import argparse
 import subprocess
 import sys
