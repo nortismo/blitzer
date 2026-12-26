@@ -1,16 +1,18 @@
 # Blitzer
 
 A miniature speed camera for a carnival costume. Press the button and it fires a
-flash, takes a photo and prints a (fake) speeding ticket on a mobile label printer.
+flash, takes a photo and prints a (fake) speeding ticket on a mobile label printer. Hold the
+button for 1.5 seconds to switch the rotating light on or off.
 
-**Status:** the firmware fires the flash at the press of the button, takes a photo and prints a
-simple ticket. This works on the real device. The flash is not yet matched to the exposure of the
+**Status:** the firmware fires the flash after a short press of the button, takes a photo and prints a
+simple ticket. This works on the real device. The rotating light
+works too, with some tests still open. The flash is not yet matched to the exposure of the
 photo. Open work is in the [issues](https://github.com/nortismo/blitzer/issues).
 
 ## Hardware
 
-An ESP32-S3 board with a camera, an M5Stack flash unit, a push button and a Zebra ZQ610
-printer. Details are in [docs/hardware.md](docs/hardware.md).
+An ESP32-S3 board with a camera, an M5Stack flash unit, a rotating light, a push button and a Zebra
+ZQ610 printer. Details are in [docs/hardware.md](docs/hardware.md).
 
 ## Getting started
 

@@ -1,6 +1,5 @@
 #include "trigger.h"
 
-#include "debounce.h"
 #include "driver/gpio.h"
 #include "esp_check.h"
 #include "esp_log.h"
@@ -8,6 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
+#include "press_length.h"
 
 #define PIN_BUTTON GPIO_NUM_14  // Pressed = low.
 #define PIN_LIGHT GPIO_NUM_21   // LED 21/D13 on the board.
@@ -17,6 +17,7 @@ static const char *TAG = "trigger";
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
 static press_rules_t rules = {.state = STATE_STARTING};
 static QueueHandle_t accepted;
+static void (*long_press)(void);
 
 static bool is_pressed(void)
 {
@@ -28,7 +29,15 @@ static uint32_t now_ms(void)
     return (uint32_t)(esp_timer_get_time() / 1000);
 }
 
-static void handle_press(void)
+static press_t judge_now(void)
+{
+    portENTER_CRITICAL(&lock);
+    const press_t press = press_rules_judge(&rules);
+    portEXIT_CRITICAL(&lock);
+    return press;
+}
+
+static void handle_short_press(press_t begin)
 {
     static const char *const REASONS[] = {
         [PRESS_IGNORED_STARTING] = "the device is starting",
@@ -38,7 +47,7 @@ static void handle_press(void)
     };
     const int64_t time = esp_timer_get_time();
     portENTER_CRITICAL(&lock);
-    const press_t press = press_rules_press(&rules);
+    const press_t press = press_rules_press(&rules, begin);
     portEXIT_CRITICAL(&lock);
     if (press == PRESS_ACCEPTED) {
         gpio_set_level(PIN_LIGHT, 0);
@@ -51,12 +60,24 @@ static void handle_press(void)
 
 static void watch_button(void *arg)
 {
-    debounce_t button;
-    debounce_init(&button, is_pressed(), now_ms());
+    press_length_t button;
+    press_t begin = PRESS_IGNORED_STARTING;
+    press_length_init(&button, is_pressed(), now_ms());
     TickType_t wake = xTaskGetTickCount();
     while (true) {
-        if (debounce_sample(&button, is_pressed(), now_ms())) {
-            handle_press();
+        switch (press_length_sample(&button, is_pressed(), now_ms())) {
+            case PRESS_BEGINS:
+                begin = judge_now();
+                break;
+            case PRESS_SHORT:
+                handle_short_press(begin);
+                break;
+            case PRESS_LONG:
+                ESP_LOGI(TAG, "long press");
+                long_press();
+                break;
+            case PRESS_NOTHING:
+                break;
         }
         portENTER_CRITICAL(&lock);
         const bool light = press_rules_light(&rules);
@@ -66,8 +87,9 @@ static void watch_button(void *arg)
     }
 }
 
-esp_err_t trigger_start(void)
+esp_err_t trigger_start(void (*on_long_press)(void))
 {
+    long_press = on_long_press;
     ESP_RETURN_ON_ERROR(gpio_set_level(PIN_LIGHT, 0), TAG, "light");
     const gpio_config_t light = {
         .pin_bit_mask = 1ULL << PIN_LIGHT,

@@ -1,6 +1,7 @@
 #include <stdlib.h>
 
 #include "debounce.h"
+#include "press_length.h"
 #include "press_rules.h"
 #include "sequence.h"
 #include "unity.h"
@@ -92,48 +93,105 @@ static void test_held_during_start(void)
     expect_presses(1, &signal, 1000);
 }
 
+// Checks which presses are reported, and that a long one is reported before the release.
+static void expect_lengths(int shorts, int longs, const signal_t *signal, int duration_ms)
+{
+    for (int offset = 0; offset < DEBOUNCE_SAMPLE_MS * 1000; offset += 50) {
+        press_length_t button;
+        press_length_init(&button, level_at(signal, offset), 0);
+        int counts[4] = {0};
+        for (int ms = DEBOUNCE_SAMPLE_MS; ms < duration_ms; ms += DEBOUNCE_SAMPLE_MS) {
+            const bool pressed = level_at(signal, ms * 1000 + offset);
+            const press_event_t event = press_length_sample(&button, pressed, (uint32_t)ms);
+            counts[event]++;
+            if (event == PRESS_SHORT || event == PRESS_LONG) {
+                TEST_ASSERT_EQUAL(event == PRESS_LONG, pressed);
+            }
+        }
+        TEST_ASSERT_EQUAL(shorts + longs, counts[PRESS_BEGINS]);
+        TEST_ASSERT_EQUAL(shorts, counts[PRESS_SHORT]);
+        TEST_ASSERT_EQUAL(longs, counts[PRESS_LONG]);
+    }
+}
+
+static void test_press_lengths(void)
+{
+    signal_t signal = {2, {50000, 109000}};
+    expect_lengths(1, 0, &signal, 4000);
+    signal = (signal_t){2, {50000, 1450000}};
+    expect_lengths(1, 0, &signal, 4000);
+    signal = (signal_t){2, {50000, 1650000}};
+    expect_lengths(0, 1, &signal, 4000);
+    signal = (signal_t){2, {50000, 3050000}};
+    expect_lengths(0, 1, &signal, 7000);
+    signal = (signal_t){4, {50000, 3050000, 3200000, 3300000}};
+    expect_lengths(1, 1, &signal, 7000);
+}
+
+static void test_length_with_disturbances(void)
+{
+    // Bounce at both ends and a short opening while the button is held.
+    const signal_t signal = {
+        8, {50000, 51300, 52000, 1000000, 1005000, 3050000, 3051000, 3057000}};
+    expect_lengths(0, 1, &signal, 6000);
+    const signal_t spikes = {4, {50000, 50100, 100000, 109900}};
+    expect_lengths(0, 0, &spikes, 4000);
+}
+
+static void test_length_held_during_start(void)
+{
+    signal_t signal = {2, {0, 5000000}};
+    expect_lengths(0, 0, &signal, 6000);
+    signal = (signal_t){4, {0, 3000000, 3200000, 3300000}};
+    expect_lengths(1, 0, &signal, 6000);
+}
+
+static press_t short_press(press_rules_t *rules)
+{
+    return press_rules_press(rules, press_rules_judge(rules));
+}
+
 static void test_no_printer(void)
 {
     press_rules_t rules = {STATE_READY, false};
-    TEST_ASSERT_EQUAL(PRESS_IGNORED_NO_PRINTER, press_rules_press(&rules));
+    TEST_ASSERT_EQUAL(PRESS_IGNORED_NO_PRINTER, short_press(&rules));
     // The ignored press leaves nothing behind when the printer joins.
     rules.printer_connected = true;
     TEST_ASSERT_EQUAL(STATE_READY, rules.state);
-    TEST_ASSERT_EQUAL(PRESS_ACCEPTED, press_rules_press(&rules));
+    TEST_ASSERT_EQUAL(PRESS_ACCEPTED, short_press(&rules));
 }
 
 static void test_busy(void)
 {
     press_rules_t rules = {STATE_READY, true};
-    TEST_ASSERT_EQUAL(PRESS_ACCEPTED, press_rules_press(&rules));
-    TEST_ASSERT_EQUAL(PRESS_IGNORED_BUSY, press_rules_press(&rules));
+    TEST_ASSERT_EQUAL(PRESS_ACCEPTED, short_press(&rules));
+    TEST_ASSERT_EQUAL(PRESS_IGNORED_BUSY, short_press(&rules));
     rules.printer_connected = false;
-    TEST_ASSERT_EQUAL(PRESS_IGNORED_BUSY, press_rules_press(&rules));
+    TEST_ASSERT_EQUAL(PRESS_IGNORED_BUSY, short_press(&rules));
     rules = (press_rules_t){STATE_READY, true};
-    TEST_ASSERT_EQUAL(PRESS_ACCEPTED, press_rules_press(&rules));
+    TEST_ASSERT_EQUAL(PRESS_ACCEPTED, short_press(&rules));
 }
 
 static void test_held_from_busy_to_ready(void)
 {
     press_rules_t rules = {STATE_BUSY, true};
-    debounce_t button;
-    debounce_init(&button, false, 0);
-    int accepted = 0;
-    int ignored = 0;
-    for (uint32_t ms = 10; ms < 1000; ms += 10) {
-        if (ms == 500) {
-            rules.state = STATE_READY;  // The ticket was sent; the button is still held.
-        }
-        const bool pressed = (ms >= 100 && ms < 700) || ms >= 800;
-        if (debounce_sample(&button, pressed, ms)) {
-            const bool ok = press_rules_press(&rules) == PRESS_ACCEPTED;
-            accepted += ok;
-            ignored += !ok;
-            TEST_ASSERT_EQUAL(ok, ms >= 800);
-        }
-    }
-    TEST_ASSERT_EQUAL(1, ignored);
-    TEST_ASSERT_EQUAL(1, accepted);
+    const press_t begin = press_rules_judge(&rules);
+    rules.state = STATE_READY;  // The ticket was sent; the button is still held.
+    TEST_ASSERT_EQUAL(PRESS_IGNORED_BUSY, press_rules_press(&rules, begin));
+    TEST_ASSERT_EQUAL(STATE_READY, rules.state);
+    TEST_ASSERT_EQUAL(PRESS_ACCEPTED, short_press(&rules));
+}
+
+static void test_printer_changes_during_press(void)
+{
+    press_rules_t rules = {STATE_READY, false};
+    press_t begin = press_rules_judge(&rules);
+    rules.printer_connected = true;
+    TEST_ASSERT_EQUAL(PRESS_IGNORED_NO_PRINTER, press_rules_press(&rules, begin));
+    begin = press_rules_judge(&rules);
+    rules.printer_connected = false;
+    TEST_ASSERT_EQUAL(PRESS_IGNORED_NO_PRINTER, press_rules_press(&rules, begin));
+    TEST_ASSERT_EQUAL(STATE_READY, rules.state);
 }
 
 static void test_light(void)
@@ -143,7 +201,7 @@ static void test_light(void)
             press_rules_t rules = {(state_t)state, printer};
             const bool light = press_rules_light(&rules);
             TEST_ASSERT_EQUAL(state == STATE_READY && printer, light);
-            TEST_ASSERT_EQUAL(light, press_rules_press(&rules) == PRESS_ACCEPTED);
+            TEST_ASSERT_EQUAL(light, short_press(&rules) == PRESS_ACCEPTED);
         }
     }
 }
@@ -207,9 +265,13 @@ int main(void)
     RUN_TEST(test_long_press);
     RUN_TEST(test_short_disturbance);
     RUN_TEST(test_held_during_start);
+    RUN_TEST(test_press_lengths);
+    RUN_TEST(test_length_with_disturbances);
+    RUN_TEST(test_length_held_during_start);
     RUN_TEST(test_no_printer);
     RUN_TEST(test_busy);
     RUN_TEST(test_held_from_busy_to_ready);
+    RUN_TEST(test_printer_changes_during_press);
     RUN_TEST(test_light);
     RUN_TEST(test_sequence);
     RUN_TEST(test_no_photo_no_ticket);

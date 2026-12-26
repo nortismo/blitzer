@@ -1,11 +1,12 @@
 # Architecture
 
-Everything described here is implemented. The flash is not yet matched to the exposure of the
+Everything described here is implemented. The rotating light and the long press work
+on the device, with some tests still open, see [issue 10](https://github.com/nortismo/blitzer/issues/10). The flash is not yet matched to the exposure of the
 photo, see [issue 3](https://github.com/nortismo/blitzer/issues/3).
 
 ## Goals
 
-1. One button press produces one printed ticket, without using a phone or PC.
+1. One short button press produces one printed ticket, without using a phone or PC.
 2. It works on the street and on battery, without a phone or any other network.
 3. It recovers from everyday problems, such as an empty paper roll or a printer that is
    switched off, without a reflash.
@@ -19,6 +20,7 @@ described in [hardware.md](hardware.md).
 flowchart LR
     Button -- GPIO --> MCU[ESP32-S3]
     MCU -- GPIO --> Flash[Flash unit]
+    MCU -- GPIO --> Light[Rotating light]
     Camera -- camera connector --> MCU
     MCU -- "own Wi-Fi network" --> Printer[Zebra ZQ610]
 ```
@@ -29,8 +31,9 @@ Each part is a component in [components/](../components/). [main/](../main/) con
 
 | Part | Responsibility |
 | --- | --- |
-| Trigger | Read the button, decide whether a press counts, show with an LED that the device is ready |
+| Trigger | Read the button, tell short from long presses, decide whether a short press counts, show with an LED that the device is ready |
 | Capture | Fire the flash and keep the pause between flashes, deliver a photo |
+| Rotating light | Switch the light on and off, off after every start |
 | Ticket | Turn a photo and German text into a printable black-and-white image |
 | Printer | Provide the Wi-Fi network, send the ticket, report errors |
 
@@ -38,7 +41,8 @@ The ticket part and the rules for presses do not depend on the hardware. They al
 PC, with tests and a [preview of the ticket](development.md#ticket-preview).
 
 The button is watched by a task of its own, so that a press during a ticket is noticed and
-ignored. After a press, the main task fires the flash, takes the photo, draws the ticket and
+ignored. A long press toggles the rotating light from this task, so it works at any time. After the
+release of a short press, see [decision 0007](decisions/0007-take-the-photo-on-release.md), the main task fires the flash, takes the photo, draws the ticket and
 sends it. If the printer does not take the ticket within 15 seconds, the ticket is dropped.
 
 ## Runtime flow
@@ -50,7 +54,7 @@ sequenceDiagram
     participant Flash
     participant Camera
     participant Printer
-    User->>MCU: Press button
+    User->>MCU: Press button briefly and release it
     MCU->>Flash: Fire, unless it is pausing
     MCU->>Camera: Capture
     Camera-->>MCU: Photo
