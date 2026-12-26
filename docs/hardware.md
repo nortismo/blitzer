@@ -67,6 +67,10 @@ driver, so a GPIO only carries the control signal.
   its position is not confirmed yet.
 - M5Stack recommends 8 to 15 seconds between flashes to avoid overheating.
 
+The firmware flashes at 50 % for 200 ms. It then waits 15 seconds before the next flash, and also
+after every start, because it cannot know when the last flash was. A press during this time prints
+without flash, see [decision 0006](decisions/0006-print-without-flash-during-the-pause.md).
+
 ## Button
 
 The [button](https://www.bastelgarage.ch/arcade-taster-button-beleuchtet-33mm-rot) contains a

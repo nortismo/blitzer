@@ -1,6 +1,7 @@
 # Architecture
 
-The flash is planned but not used yet: its signal is held low. The rest is implemented.
+Everything described here is implemented. The flash is not yet matched to the exposure of the
+photo, see [issue 3](https://github.com/nortismo/blitzer/issues/3).
 
 ## Goals
 
@@ -29,7 +30,7 @@ Each part is a component in [components/](../components/). [main/](../main/) con
 | Part | Responsibility |
 | --- | --- |
 | Trigger | Read the button, decide whether a press counts, show with an LED that the device is ready |
-| Capture | Deliver a photo; later also synchronise the flash |
+| Capture | Fire the flash and keep the pause between flashes, deliver a photo |
 | Ticket | Turn a photo and German text into a printable black-and-white image |
 | Printer | Provide the Wi-Fi network, send the ticket, report errors |
 
@@ -37,8 +38,8 @@ The ticket part and the rules for presses do not depend on the hardware. They al
 PC, with tests and a [preview of the ticket](development.md#ticket-preview).
 
 The button is watched by a task of its own, so that a press during a ticket is noticed and
-ignored. After a press, the main task takes the photo, draws the ticket and sends it. If the
-printer does not take the ticket within 15 seconds, the ticket is dropped.
+ignored. After a press, the main task fires the flash, takes the photo, draws the ticket and
+sends it. If the printer does not take the ticket within 15 seconds, the ticket is dropped.
 
 ## Runtime flow
 
@@ -50,7 +51,7 @@ sequenceDiagram
     participant Camera
     participant Printer
     User->>MCU: Press button
-    MCU->>Flash: Fire (planned)
+    MCU->>Flash: Fire, unless it is pausing
     MCU->>Camera: Capture
     Camera-->>MCU: Photo
     MCU->>MCU: Render ticket (scale, dither, add text)
