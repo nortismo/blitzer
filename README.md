@@ -34,3 +34,12 @@ To build the firmware, copy `components/printer/wifi_secrets.h.example` to
 
 - [Documentation overview](docs/README.md): architecture, hardware, decisions and experiments
 - [AGENTS.md](AGENTS.md): how coding agents work in this repository
+
+## License
+
+[Beerware](LICENSE): do whatever you want with this project. If we meet some day and you think it
+is worth it, buy me a beer.
+
+Some files come from others and keep their own license: the
+[DejaVu font](components/ticket/DejaVu-LICENSE.txt) in `components/ticket/fonts.c`, the
+[git-commit skill](.claude/skills/git-commit/LICENSE) and the OpenSpec skills in `.agents/skills/` (MIT).
