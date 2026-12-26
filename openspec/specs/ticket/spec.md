@@ -11,9 +11,9 @@ PNG, the user judges it) or **Device** (test on the device together with the use
 ## Requirements
 
 ### Requirement: Ticket content
-Every ticket SHALL show, from top to bottom: the title "ORDNUNGSBUSSE", the line
-"Strassenverkehr", the photo, the violation, the fine "BUSSE CHF 120.–" and the line
-"Zahlbar innert 30 Tagen". It SHALL NOT name an authority, and SHALL NOT show a date or time.
+Every ticket SHALL show, from top to bottom: the title "ORDNUNGSBUSSE", the photo, the offences,
+the penalties, and the closing lines "Einsprache zwecklos." and "Weitere Bestechungen
+willkommen.". It SHALL NOT name an authority, and SHALL NOT show a date or time.
 
 #### Scenario: Complete ticket
 - **WHEN** a ticket is made from any photo
@@ -22,19 +22,9 @@ Every ticket SHALL show, from top to bottom: the title "ORDNUNGSBUSSE", the line
 - **CHECK** Preview and Device
 
 #### Scenario: German characters
-- **WHEN** the ticket contains "Ü" or "–"
-- **THEN** they are printed correctly, and every character used has a glyph in the font
+- **WHEN** the ticket contains "ü"
+- **THEN** it is printed correctly, and every character used has a glyph in the font
 - **CHECK** PC for the glyphs, Preview and Device for the appearance
-
-### Requirement: Fixed violation
-The violation SHALL be the same on every ticket: "Messmittel Radar", "Limite 50 km/h",
-"Gemessen 63 km/h", "Toleranz -5 km/h" and "Überschreitung 8 km/h", one per line, with the
-value aligned to the right.
-
-#### Scenario: Two tickets
-- **WHEN** two tickets are made from different photos
-- **THEN** they differ only in the area of the photo
-- **CHECK** PC
 
 ### Requirement: Printable size
 The ticket SHALL be 384 dots wide, the full print width, and use only black and white. No text
@@ -83,3 +73,28 @@ the device would print for these pixels. It SHALL work without the device and th
 - **WHEN** the data for the printer is decoded back into dots
 - **THEN** every dot equals the preview of the same photo
 - **CHECK** PC
+
+### Requirement: Offences to tick
+Every ticket SHALL list the same offences in this order, one per line, each with an empty
+checkbox on its left: "Zu schnell getanzt", "Ohne Grund vernünftig", "Abstand zur Bar zu gross",
+"Lautstark falsch gesungen", "Zu nüchtern geschaut", "Zu gut ausgesehen" and "Sonstiges:". A blank
+line to write on SHALL follow "Sonstiges:".
+
+#### Scenario: Two tickets
+- **WHEN** two tickets are made from different photos
+- **THEN** they differ only in the area of the photo
+- **CHECK** PC
+
+#### Scenario: Filling in by hand
+- **WHEN** the user ticks an offence and writes a word after "Sonstiges:" with a pen
+- **THEN** the tick clearly belongs to one offence, and the word is readable and does not smear
+- **CHECK** Device
+
+### Requirement: Penalties to tick
+Every ticket SHALL show the heading "STRAFE" below the offences, followed by "1 Tanz" and
+"1 Runde", each with an empty checkbox on its left.
+
+#### Scenario: Choosing a penalty
+- **WHEN** the user ticks one of the two penalties with a pen
+- **THEN** the tick clearly belongs to that penalty
+- **CHECK** Device

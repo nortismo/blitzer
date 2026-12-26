@@ -14,8 +14,9 @@ OUT = Path(__file__).parents[1] / "components/ticket/fonts.c"
 CHARACTERS = [chr(c) for c in range(32, 127)] + list("ÄÖÜäöüß–")
 SIZES = [
     ("TITLE", "DejaVuSans-Bold.ttf", 36),
-    ("BOLD", "DejaVuSans-Bold.ttf", 34),
-    ("NORMAL", "DejaVuSans.ttf", 26),
+    ("BOLD", "DejaVuSans-Bold.ttf", 26),
+    ("NORMAL", "DejaVuSans.ttf", 25),
+    ("SMALL", "DejaVuSans.ttf", 20),
 ]
 
 

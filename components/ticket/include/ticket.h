@@ -11,8 +11,8 @@
 #define TICKET_MARGIN_TOP 80  // With less, the title was torn off in experiment 0004.
 #define TICKET_MARGIN_BOTTOM 140
 #define TICKET_PHOTO_HEIGHT 288  // Same shape as the camera image, 4:3.
-#define TICKET_PHOTO_Y 184
-#define TICKET_HEIGHT 912
+#define TICKET_PHOTO_Y 146
+#define TICKET_HEIGHT 1032
 
 #define TICKET_PHOTO_BYTES (TICKET_WIDTH * TICKET_PHOTO_HEIGHT)
 #define TICKET_DOTS_BYTES (TICKET_ROW_BYTES * TICKET_HEIGHT)
