@@ -9,6 +9,9 @@
 // Holds the signal low and starts the first pause.
 esp_err_t flash_init(void);
 
+// Whether flash_fire() would fire now.
+bool flash_ready(void);
+
 // Fires unless the pause is still running, and returns at once. A timer switches the flash
 // off again. Returns whether it fired.
 bool flash_fire(void);
