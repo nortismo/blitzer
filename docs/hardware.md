@@ -115,16 +115,13 @@ The ZPL and settings commands are in Zebra's
 
 ## Wiring and power
 
-The camera uses the [camera connector](#camera). The flash unit is wired like this:
+![Schematic: the board with all parts, cables and pins](schematic.svg)
 
-| Flash unit | Board |
-| --- | --- |
-| GND (black) | GND |
-| 5V (red) | VCC |
-| Signal (yellow) | D12 (GPIO12) |
-| White | Not connected |
+The schematic is the only place that lists the connections. It is drawn by a script, see
+[development.md](development.md#schematic). The board has a single `GND` pin on its headers, which all parts share. The
+text below explains the choices.
 
-GPIO12 is not used by the camera or the board's buttons and LED, does not affect booting,
+**Flash unit:** GPIO12 is not used by the camera or the board's buttons and LED, does not affect booting,
 and does not go high at power-up
 ([ESP32-S3 datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf),
 table 2-2).
@@ -134,31 +131,13 @@ table 2-2).
 at most. The [DFRobot wiki](https://wiki.dfrobot.com/DFR0975-U/) says it carries the USB
 voltage instead. Not measured yet.
 
-The rotating light is wired like this. GPIO13 is free, does not affect booting, and is low for about
-60 µs at power-up, never high (datasheet, table 2-2):
+**Rotating light:** GPIO13 is free, does not affect booting, and is low for about
+60 µs at power-up, never high (datasheet, table 2-2).
 
-| Rotating light | Board |
-| --- | --- |
-| Brown | GND |
-| Red | D11 (GPIO13) |
-| Yellow | Not connected; insulate the end |
+**Switch of the button:** its two cables can be swapped.
 
-The button is wired like this. The two cables can be swapped:
-
-| Button | Board |
-| --- | --- |
-| `COM` | GND |
-| 4 | D10 (GPIO14) |
-
-The LED in the button is wired like this:
-
-| LED in the button | Board |
-| --- | --- |
-| One contact | A5 (GPIO11) |
-| The other contact | GND, shared with `COM` and the rotating light |
-
-It only works one way round, and its contacts are not marked. If it stays dark, unplug USB and swap them.
-GPIO11 is free: the V1.3 schematic connects it only to the pin header. It does not affect booting, and is low
+**LED in the button:** it only works one way round, and its contacts are not marked. If it stays dark, unplug USB and
+swap them. GPIO11 is free: the V1.3 schematic connects it only to the pin header. It does not affect booting, and is low
 for about 60 µs at power-up, never high (datasheet, table 2-2). GPIO10 (`A4`) is free as well.
 
 **`D14` on the board is GPIO47, not GPIO14.** GPIO14 is free: the
@@ -179,4 +158,21 @@ the same:
 
 If only the LED in the button stays dark, check its wiring.
 
-The battery is not defined yet, see [issue 6](https://github.com/nortismo/blitzer/issues/6).
+### Supply
+
+The device will run from a USB power bank on the USB port of the board. This is not tested yet, see
+[issue 6](https://github.com/nortismo/blitzer/issues/6).
+
+### Optional battery
+
+The dashed part of the schematic is **not built and not tested**. By the datasheets, one 18650 cell on the battery
+connector would work: the board charges it with 1 A to 4.2 V (`R2` in the V1.3 schematic, ETA6003 datasheet page 5), and
+the [KeepPower P1826J](https://www.nkon.nl/pt/amfile/file/download/file/136/product/1529), for example, accepts 1.3 A.
+`VCC` then carries the battery voltage. Whoever builds it must follow these conditions:
+
+- **Only a cell with protection.** The charger stops only at 2.25 V, far too low; the P1826J may go down to 2.5 V.
+- **Check plus and minus** against the marks on the board before connecting. A plug that fits can still be wired the
+  wrong way round.
+- **Fuse close to the plus of the cell,** and cell, fuse and switch in a closed box, not loose in a pocket.
+- **Wires of about 0.5 mm²** for a long cable. Thin jumper wires would lose about 0.3 V over 1 m (calculated).
+- **Charge only above 0 °C.** The board does not measure the temperature. It does not charge while the switch is off.
