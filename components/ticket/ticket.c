@@ -3,20 +3,24 @@
 #include <string.h>
 
 #include "photo.h"
+#include "shapes.h"
 #include "text.h"
 
 #define SIDE 4  // Blank dots left and right of the text.
 
+#define TEXT_GAP 10  // Between a checkbox and its text.
+#define ROW 40       // From one checkbox to the next.
+
 // Must match the ticket spec. Everything printed is in German.
-static const char *const VIOLATION[][2] = {
-    {"Messmittel", "Radar"}, {"Limite", "50 km/h"},        {"Gemessen", "63 km/h"},
-    {"Toleranz", "-5 km/h"}, {"Überschreitung", "8 km/h"},
+static const char *const OFFENCES[] = {
+    "Zu schnell getanzt",        "Ohne Grund vernünftig", "Abstand zur Bar zu gross",
+    "Lautstark falsch gesungen", "Zu nüchtern geschaut",  "Zu gut ausgesehen",
 };
-#define VIOLATION_LINES ((int)(sizeof(VIOLATION) / sizeof(VIOLATION[0])))
+#define OFFENCE_COUNT ((int)(sizeof(OFFENCES) / sizeof(OFFENCES[0])))
 
 static void draw_line(uint8_t *dots, int y, int height)
 {
-    memset(dots + y * TICKET_ROW_BYTES, 0xFF, (size_t)(height * TICKET_ROW_BYTES));
+    rect_draw(dots, 0, y, TICKET_WIDTH, height);
 }
 
 static bool draw_centered(uint8_t *dots, const font_t *font, const char *text, int y)
@@ -29,18 +33,18 @@ static bool draw_centered(uint8_t *dots, const font_t *font, const char *text, i
     return true;
 }
 
-static bool draw_pair(uint8_t *dots, const font_t *font, const char *label, const char *value,
-                      int y)
+// Draws a checkbox with its text, which must end before `right`. Returns the end of the text,
+// or -1 if it does not fit.
+static int draw_option(uint8_t *dots, const char *text, int x, int y, int right)
 {
-    const int label_width = text_width(font, label);
-    const int value_width = text_width(font, value);
-    if (label_width < 0 || value_width < 0 ||
-        label_width + value_width > TICKET_WIDTH - 3 * SIDE) {
-        return false;
+    const int start = x + CHECKBOX_SIZE + TEXT_GAP;
+    const int width = text_width(&FONT_NORMAL, text);
+    if (width < 0 || start + width > right) {
+        return -1;
     }
-    text_draw(font, label, SIDE, y, dots);
-    text_draw(font, value, TICKET_WIDTH - SIDE - value_width, y, dots);
-    return true;
+    checkbox_draw(dots, x, y);
+    text_draw(&FONT_NORMAL, text, start, y + (CHECKBOX_SIZE - FONT_NORMAL.height) / 2, dots);
+    return start + width;
 }
 
 static void draw_photo(const ticket_photo_t *photo, uint8_t *work, uint8_t *dots)
@@ -60,17 +64,31 @@ bool ticket_draw(const ticket_photo_t *photo, uint8_t *work, uint8_t *dots)
 {
     memset(dots, 0, TICKET_DOTS_BYTES);
     bool ok = draw_centered(dots, &FONT_TITLE, "ORDNUNGSBUSSE", TICKET_MARGIN_TOP);
-    ok &= draw_centered(dots, &FONT_NORMAL, "Strassenverkehr", 128);
-    draw_line(dots, 168, 4);
+    draw_line(dots, 130, 4);
     draw_photo(photo, work, dots);
 
+    const int right = TICKET_WIDTH - SIDE;
     int y = TICKET_PHOTO_Y + TICKET_PHOTO_HEIGHT + 16;
-    for (int i = 0; i < VIOLATION_LINES; i++, y += 36) {
-        ok &= draw_pair(dots, &FONT_NORMAL, VIOLATION[i][0], VIOLATION[i][1], y);
+    for (int i = 0; i < OFFENCE_COUNT; i++, y += ROW) {
+        ok &= draw_option(dots, OFFENCES[i], SIDE, y, right) >= 0;
     }
-    draw_line(dots, y + 6, 2);
-    ok &= draw_pair(dots, &FONT_BOLD, "BUSSE", "CHF 120.–", y + 16);
-    draw_line(dots, y + 60, 4);
-    ok &= draw_centered(dots, &FONT_NORMAL, "Zahlbar innert 30 Tagen", y + 72);
+    const int end = draw_option(dots, "Sonstiges:", SIDE, y, right);
+    ok &= end >= 0;
+    if (end >= 0) {
+        const int blank = end + 8;  // The line to write on starts here.
+        rect_draw(dots, blank, y + CHECKBOX_SIZE - 2, right - blank, 2);
+    }
+    draw_line(dots, y + 42, 2);
+
+    y += 54;
+    ok &= text_width(&FONT_BOLD, "STRAFE") >= 0;
+    text_draw(&FONT_BOLD, "STRAFE", SIDE, y, dots);
+    y += ROW;
+    ok &= draw_option(dots, "1 Tanz", SIDE, y, TICKET_WIDTH / 2) >= 0;
+    ok &= draw_option(dots, "1 Runde", TICKET_WIDTH / 2 + SIDE, y, right) >= 0;
+    draw_line(dots, y + 42, 4);
+
+    ok &= draw_centered(dots, &FONT_SMALL, "Einsprache zwecklos.", y + 56);
+    ok &= draw_centered(dots, &FONT_SMALL, "Weitere Bestechungen willkommen.", y + 82);
     return ok;
 }

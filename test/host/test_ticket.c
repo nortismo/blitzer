@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "photo.h"
+#include "shapes.h"
 #include "text.h"
 #include "ticket.h"
 #include "unity.h"
@@ -148,6 +149,23 @@ static void test_umlaut_has_dots(void)
     TEST_ASSERT_LESS_THAN(first / TICKET_ROW_BYTES, first_other / TICKET_ROW_BYTES);
 }
 
+static void test_checkbox(void)
+{
+    const int x = 5;  // Not at the edge of a byte.
+    const int y = 7;
+    const int end = CHECKBOX_SIZE - 2;
+    memset(dots, 0, sizeof(dots));
+    checkbox_draw(dots, x, y);
+    for (int v = 0; v < TICKET_HEIGHT; v++) {
+        for (int u = 0; u < TICKET_WIDTH; u++) {
+            const bool in_box =
+                u >= x && u < x + CHECKBOX_SIZE && v >= y && v < y + CHECKBOX_SIZE;
+            const bool inside = u >= x + 2 && u < x + end && v >= y + 2 && v < y + end;
+            TEST_ASSERT_EQUAL(in_box && !inside, is_black(dots, u, v));
+        }
+    }
+}
+
 static void test_margins(void)
 {
     TEST_ASSERT_TRUE(ticket_draw(&PHOTO, gray, dots));
@@ -210,7 +228,7 @@ static void test_zpl_has_the_same_dots(void)
     int bytes;
     int row;
     int start = 0;
-    TEST_ASSERT_EQUAL(3, sscanf(zpl, "^XA^PW384^LL912^LH0,0^FO0,0^GFA,%d,%d,%d,%n", &total,
+    TEST_ASSERT_EQUAL(3, sscanf(zpl, "^XA^PW384^LL1032^LH0,0^FO0,0^GFA,%d,%d,%d,%n", &total,
                                 &bytes, &row, &start));
     TEST_ASSERT_EQUAL(sizeof(dots), total);
     TEST_ASSERT_EQUAL(sizeof(dots), bytes);
@@ -242,6 +260,7 @@ int main(void)
     RUN_TEST(test_text_width);
     RUN_TEST(test_text_errors);
     RUN_TEST(test_umlaut_has_dots);
+    RUN_TEST(test_checkbox);
     RUN_TEST(test_margins);
     RUN_TEST(test_tickets_differ_only_in_the_photo);
     RUN_TEST(test_zpl_has_the_same_dots);

@@ -17,8 +17,8 @@ add_link_options(-fsanitize=address,undefined)
 
 add_library(ticket STATIC
             ${COMPONENTS}/ticket/fonts.c ${COMPONENTS}/ticket/photo.c
-            ${COMPONENTS}/ticket/text.c ${COMPONENTS}/ticket/ticket.c
-            ${COMPONENTS}/ticket/zpl.c)
+            ${COMPONENTS}/ticket/shapes.c ${COMPONENTS}/ticket/text.c
+            ${COMPONENTS}/ticket/ticket.c ${COMPONENTS}/ticket/zpl.c)
 target_include_directories(ticket PUBLIC ${COMPONENTS}/ticket ${COMPONENTS}/ticket/include)
 
 add_executable(test_ticket test_ticket.c)

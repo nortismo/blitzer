@@ -19,6 +19,7 @@ typedef struct {
 extern const font_t FONT_TITLE;
 extern const font_t FONT_BOLD;
 extern const font_t FONT_NORMAL;
+extern const font_t FONT_SMALL;
 
 // Width in dots, or -1 if a character has no glyph or the text is not valid UTF-8.
 int text_width(const font_t *font, const char *text);
