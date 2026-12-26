@@ -3,7 +3,9 @@
 A miniature speed camera for a carnival costume. Press the button and it fires a
 flash, takes a photo and prints a (fake) speeding ticket on a mobile label printer.
 
-**Status:** project setup. There is no firmware yet.
+**Status:** the first firmware takes a photo at the press of the button and prints a simple
+ticket. It is built and tested on the PC, but has not printed on the real device yet. The flash
+is not used yet. Open work is in the [issues](https://github.com/nortismo/blitzer/issues).
 
 ## Hardware
 
@@ -20,6 +22,11 @@ You need Docker, VS Code and the Dev Containers extension on a Linux host.
    Both logins survive container rebuilds.
 
 The container includes ESP-IDF, the GitHub CLI, OpenSpec and Claude Code.
+
+To build the firmware, copy `components/printer/wifi_secrets.h.example` to
+`components/printer/wifi_secrets.h` and fill it in. Then run `idf.py build` and
+`idf.py -p /dev/ttyACM0 flash`. The printer must be set up for this network once, see
+[experiment 0004](docs/experiments/0004-printer.md).
 
 ## Documentation
 

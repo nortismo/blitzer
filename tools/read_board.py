@@ -2,7 +2,8 @@
 """Reset the board, print its serial log and save the images it sends.
 
 Stops at a line starting with "DONE", or after a timeout. Exits with 0 only if the
-board reported "DONE ESP_OK" and every image arrived intact.
+board reported "DONE ESP_OK" and every image arrived intact. The firmware never reports
+"DONE"; use --until with a text from its log instead.
 """
 
 import argparse
@@ -45,6 +46,8 @@ def main() -> int:
     parser.add_argument("-p", "--port", default="/dev/ttyACM0")
     parser.add_argument("-t", "--timeout", type=float, default=60, help="seconds")
     parser.add_argument("-o", "--out", type=Path, default=Path("captures"))
+    parser.add_argument("-u", "--until", metavar="TEXT",
+                        help="stop with success at the first line that contains TEXT")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -78,6 +81,8 @@ def main() -> int:
                 elif line.startswith("IMG_END ") and header:
                     images_ok &= save_image(header, data, args.out)
                     header = None
+                elif args.until and args.until in line:
+                    return 0 if images_ok and not header else 1
                 elif line.startswith("DONE"):
                     return 0 if line == "DONE ESP_OK" and images_ok and not header else 1
     print(f"[timeout after {args.timeout:g} s]")

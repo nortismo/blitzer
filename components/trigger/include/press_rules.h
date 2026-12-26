@@ -1,0 +1,30 @@
+// Decides whether a press starts a ticket. Plain C, tested on the PC.
+#pragma once
+
+#include <stdbool.h>
+
+typedef enum {
+    STATE_STARTING,
+    STATE_READY,
+    STATE_BUSY,
+    STATE_FAILED,  // Until the next restart.
+} state_t;
+
+typedef enum {
+    PRESS_ACCEPTED,
+    PRESS_IGNORED_STARTING,
+    PRESS_IGNORED_NO_PRINTER,
+    PRESS_IGNORED_BUSY,
+    PRESS_IGNORED_FAILED,
+} press_t;
+
+typedef struct {
+    state_t state;
+    bool printer_connected;
+} press_rules_t;
+
+// Makes the device busy if the press is accepted. Set STATE_READY after the ticket.
+press_t press_rules_press(press_rules_t *rules);
+
+// Whether the ready light is on: only while a press would be accepted.
+bool press_rules_light(const press_rules_t *rules);

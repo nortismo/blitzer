@@ -1,6 +1,6 @@
 # Architecture
 
-This is the planned design. So far only [experiments](experiments/) exist, no firmware.
+The flash is planned but not used yet: its signal is held low. The rest is implemented.
 
 ## Goals
 
@@ -24,15 +24,21 @@ flowchart LR
 
 ## Building blocks
 
+Each part is a component in [components/](../components/). [main/](../main/) connects them.
+
 | Part | Responsibility |
 | --- | --- |
-| Trigger | Read the button and enforce the pause the flash needs |
-| Capture | Synchronise flash and camera, deliver a photo |
+| Trigger | Read the button, decide whether a press counts, show with an LED that the device is ready |
+| Capture | Deliver a photo; later also synchronise the flash |
 | Ticket | Turn a photo and German text into a printable black-and-white image |
 | Printer | Provide the Wi-Fi network, send the ticket, report errors |
 
-The ticket part does not depend on the hardware. It can then run on a PC, where the
-layout can be checked without using paper.
+The ticket part and the rules for presses do not depend on the hardware. They also run on a
+PC, with tests and a [preview of the ticket](development.md#ticket-preview).
+
+The button is watched by a task of its own, so that a press during a ticket is noticed and
+ignored. After a press, the main task takes the photo, draws the ticket and sends it. If the
+printer does not take the ticket within 15 seconds, the ticket is dropped.
 
 ## Runtime flow
 
@@ -44,8 +50,8 @@ sequenceDiagram
     participant Camera
     participant Printer
     User->>MCU: Press button
-    MCU->>Flash: Fire
-    MCU->>Camera: Capture during flash
+    MCU->>Flash: Fire (planned)
+    MCU->>Camera: Capture
     Camera-->>MCU: Photo
     MCU->>MCU: Render ticket (scale, dither, add text)
     MCU->>Printer: Send ticket
@@ -54,8 +60,5 @@ sequenceDiagram
 
 ## Open points
 
-| Topic | Question | How to answer it |
-| --- | --- | --- |
-| Flash | Does the flash overlap with the camera exposure? | Take test photos with different timing |
-| Printer recovery | Does printing work again after the printer restarts or sleeps, and are paper problems reported? | Restart the printer, let it sleep, open the cover |
-| Power | What powers the board and the 5 V flash? | Measure consumption, then choose a battery |
+Open decisions and planned work are in the
+[GitHub issues](https://github.com/nortismo/blitzer/issues).
