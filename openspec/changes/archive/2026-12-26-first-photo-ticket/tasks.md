@@ -25,7 +25,7 @@ when the user asks for them.
 
 - [x] 3.1 Add the GitHub Actions workflow for pull requests and pushes to `main`: lint, test, build with placeholder password, firmware as a download. Verify by running the same container commands locally, if Docker is available, otherwise state that this was not checked
 - [x] 3.2 Update the pipeline section in docs/development.md, and verify that `check.sh lint` passes
-- [ ] 3.3 With the user's agreement: push, and verify that the pipeline is green and that its log shows the placeholder file being used
+- [x] 3.3 With the user's agreement: push, and verify that the pipeline is green and that its log shows the placeholder file being used
 
 ## 4. Firmware
 
@@ -51,6 +51,13 @@ when the user asks for them.
 - [ ] 5.8 Flash a temporary build with a wrong camera pin, and verify the error in the log. With the user: verify that the LED stays off and a press prints nothing
 - [ ] 5.9 With the user: flash a temporary build with a wrong printer port and press twice, the second time after the failure. Verify a failure after at most 15 s each time and that both presses were accepted
 - [ ] 5.10 Flash the normal build again and verify one printed ticket. Go through every scenario in the specs, and report what was tested, on what, and what could not be checked
+
+## Open when archived
+
+The user accepted the result, but these tasks were not recorded as done. They continue as issues:
+
+- 2.6, 5.2 to 5.7 and 5.10: [issue 10](https://github.com/nortismo/blitzer/issues/10)
+- 5.8 and 5.9: [issue 4](https://github.com/nortismo/blitzer/issues/4)
 
 ## Workflow follow-up
 
