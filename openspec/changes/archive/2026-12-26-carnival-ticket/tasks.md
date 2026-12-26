@@ -20,15 +20,15 @@ for them.
 
 - [x] 3.1 Flash the board and read the start-up log. Verify that there is no error
 - [x] 3.2 With the user: print two tickets with a real photo and tear them off. Verify that both are complete, match the preview layout, and have readable small print
-- [x] 3.3 With the user: tick an offence and a penalty, and write a word after "Sonstiges:". Verify that the ticks are clear and the word is readable and does not smear
+- [ ] 3.3 With the user: tick an offence and a penalty, and write a word after "Sonstiges:". Verify that the ticks are clear and the word is readable and does not smear
 - [x] 3.4 Update issue 5 with the decisions and the results. Verify that only what was checked is ticked, and that the open question about dark faces is still listed
 
 ## Open when archived
 
-The user checked the preview, the printed tickets and the pens, and reported that the result is good. Which pen was used
-is not known, so this task continues as an issue:
+The user checked the preview and the printed tickets, and reported that the result is good. Writing on the ticket with a
+pen was not tested yet. These tasks continue as an issue:
 
-- 1.1: [issue 5](https://github.com/nortismo/blitzer/issues/5)
+- 1.1 and 3.3: [issue 5](https://github.com/nortismo/blitzer/issues/5)
 
 ## Workflow follow-up
 
