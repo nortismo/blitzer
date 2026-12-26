@@ -4,7 +4,7 @@
 
 ## 1. Schematic
 
-- [ ] 1.1 Add `schemdraw` with a fixed version to `.devcontainer/Dockerfile`. Verify that the image builds and that the system Python can import the package
+- [x] 1.1 Add `schemdraw` with a fixed version to `.devcontainer/Dockerfile`. Verify that the image builds and that the system Python can import the package
 - [x] 1.2 Write `tools/draw_schematic.py` with all connections from `docs/hardware.md`, the power bank on USB, and the battery with fuse and switch dashed and marked as "optional". Draw `docs/schematic.svg`. Verify by looking at the rendered picture: every row of the wiring tables is there, no labels overlap, and it is readable at the width of a GitHub page
 - [x] 1.3 Add the comparison of pins and SVG to `tools/check.sh lint`. Verify that it passes, that it fails after changing one pin in the script, and that it fails after changing the SVG
 - [x] 1.4 Show the schematic in `docs/hardware.md` instead of the wiring tables and keep the explanations. Add the conditions for the optional battery from [design.md](design.md). Add the check to `docs/development.md`. Verify that `tools/check.sh lint` passes and that no connection got lost
