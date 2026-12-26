@@ -31,7 +31,7 @@
     "OPENSPEC_TELEMETRY": "0"
   },
 
-  "postCreateCommand": "npm install -g @fission-ai/openspec@2.4.2",
+  "postCreateCommand": "npm install -g @fission-ai/openspec@2.4.2 && npm ci",
 
   "customizations": {
     "vscode": {

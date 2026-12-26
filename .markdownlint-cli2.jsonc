@@ -1,0 +1,9 @@
+{
+  "gitignore": true,
+  "globs": ["**/*.md"],
+  // CLAUDE.md only includes AGENTS.md. Skills are generated or copied, see .claude/skills/README.md.
+  "ignores": ["CLAUDE.md", ".agents/**", ".claude/skills/openspec*/**", ".claude/skills/git-commit/**"],
+  "config": {
+    "MD013": false // Line length: tables and links are often longer.
+  }
+}

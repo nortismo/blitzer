@@ -1,0 +1,10 @@
+{
+  "name": "blitzer",
+  "description": "Linters for Markdown and commit messages, see tools/check.sh",
+  "private": true,
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "markdownlint-cli2": "0.25.0"
+  }
+}
