@@ -11,8 +11,9 @@ on the printed housing together with the user).
 ## ADDED Requirements
 
 ### Requirement: Looks like an old speed camera
-The housing SHALL look like an old roadside speed camera: one plain block, a round window for the lens and a rectangular
-window for the flash in the front, and the rotating light on top.
+The housing SHALL look like an old roadside speed camera: a tall, angular box with a roof
+that sticks out, a round window for the lens above a rectangular window for the flash, both in thick frames, and the
+rotating light on top.
 
 #### Scenario: Seen from the front
 - **WHEN** the user looks at the rendered picture, and later at the printed housing
@@ -46,12 +47,32 @@ The camera SHALL sit upright, see nothing of the housing or the helmet, and be s
 - **THEN** the one with flash shows no bright haze or spot that comes from inside the housing
 - **CHECK** Device
 
-### Requirement: Supply without opening
-The USB port SHALL be usable while the housing is closed, and a pull on the USB cable SHALL not reach the port.
+### Requirement: Protected from rain
+The closed housing SHALL have no open holes. Windows, cables, screws and the light SHALL be sealed, so that rain does not
+reach the parts inside.
 
-#### Scenario: Plugging in
-- **WHEN** the housing is closed and the USB cable is plugged in and secured
-- **THEN** the plug fits completely, the device starts, and it keeps running when the cable is pulled lightly
+#### Scenario: No forgotten openings
+- **WHEN** the openings of the closed housing are counted in the model
+- **THEN** there are only the two windows, the hole of the light, the two cables and the screws of the cover
+- **CHECK** Model
+
+#### Scenario: Shower
+- **WHEN** the closed housing contains dry paper instead of the parts, and is sprayed with water from above and from all
+  sides for 5 minutes
+- **THEN** the paper is dry
+- **CHECK** Device, **before** the electronics are mounted
+
+#### Scenario: Warm and closed
+- **WHEN** the closed device runs for 30 minutes and prints a ticket with flash every minute
+- **THEN** it does not restart, its outside gets at most lukewarm, and the panes do not fog up
+- **CHECK** Device
+
+### Requirement: Supply without opening
+The USB cable SHALL stay connected inside the housing, and a pull on it SHALL not reach the port of the board.
+
+#### Scenario: Cable is pulled
+- **WHEN** the closed device runs and the USB cable is pulled lightly
+- **THEN** the cable does not move in the wall, and the device keeps running
 - **CHECK** Device
 
 ### Requirement: Can be opened
@@ -75,9 +96,18 @@ The button SHALL sit in a handle on a cable. A pull on the cable SHALL not reach
 - **THEN** no cable moves at the solder joints, and the button still works
 - **CHECK** Device
 
+### Requirement: Fits GoPro mounts
+The housing SHALL fit on a standard GoPro mount with three prongs and its screw, and SHALL be tilted and fixed there
+like a GoPro.
+
+#### Scenario: Attaching
+- **WHEN** the user puts the housing on one of their GoPro mounts and tightens the screw by hand
+- **THEN** it fits without filing, points forward, and keeps its tilt when it is pushed lightly at the top
+- **CHECK** Device
+
 ### Requirement: Worn on a helmet
-The housing SHALL be fixed on a helmet, facing forward, and its tilt SHALL be adjustable without tools or with a
-screwdriver. No screw end or sharp edge SHALL touch the head.
+The housing SHALL stay on a helmet with a GoPro mount while the user walks, and SHALL be secured against falling if the
+mount comes off.
 
 #### Scenario: Walking
 - **WHEN** the user wears the running device for 30 minutes, walks around and nods
@@ -95,14 +125,14 @@ screwdriver. No screw end or sharp edge SHALL touch the head.
 - **THEN** its light does not shine directly into the eyes of the wearer
 - **CHECK** Device
 
-#### Scenario: Inside of the helmet
-- **WHEN** the user feels the inside of the helmet by hand before wearing it
-- **THEN** all screw heads are flat or covered, and nothing sharp can be felt
+#### Scenario: Mount comes off
+- **WHEN** the housing is taken off the mount while the helmet is worn
+- **THEN** the safety cord holds it, and it does not fall to the ground
 - **CHECK** Device
 
 ### Requirement: Can be taken off
-The user SHALL be able to unplug button and power bank, so that the helmet comes off without cables. The plugs SHALL not
-fit the wrong way round.
+The user SHALL be able to unplug the button and the power bank outside the housing, so that the helmet comes off. The
+plugs SHALL not fit the wrong way round.
 
 #### Scenario: Break
 - **WHEN** the user unplugs both cables, takes the helmet off, puts it on again and plugs both in

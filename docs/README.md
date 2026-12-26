@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | [architecture.md](architecture.md) | Goals, building blocks, runtime flow | Updated to match the system |
 | [hardware.md](hardware.md) | Parts, constraints, wiring, power | Updated to match the device |
+| [assembly.md](assembly.md) | Building the housing step by step | Updated to match the device |
 | [development.md](development.md) | Feedback loops, pipeline, commit rules | Updated to match how we work |
 | [decisions/](decisions/) | Why we made important choices | Added to, never rewritten |
 | [experiments/](experiments/) | Hardware tests: question, setup, result | Added to |
