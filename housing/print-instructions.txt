@@ -1,0 +1,38 @@
+BLITZER - A MINI SPEED CAMERA FOR A CARNIVAL COSTUME
+====================================================
+
+Thank you for printing this! Please print every file once, in any order.
+"front.png" and "exploded.png" show what it becomes.
+
+
+FILES
+-----
+Sizes in mm: width x depth x height on the print bed.
+
+@TABLE@
+
+The folders are the two colours, light grey and black. If you have only one colour, print
+everything in it. The black parts can be painted.
+
+
+SETTINGS
+--------
+Material      PETG. It is used outdoors, and PLA gets soft in a hot car.
+Scale         100 %, unit mm. Please do not resize anything.
+Position      As in the files; they already lie the right way. Do not rotate them onto another
+              side: the layers must run along the prongs below the box, or these break off.
+              Turning them flat on the bed is fine.
+Supports      None. The short bridges, up to 14 mm, are intended.
+Nozzle        0.4 mm
+Layer height  0.2 mm
+Walls         At least 4 lines, because the box has to keep rain out.
+Top, bottom   5 layers
+Infill        25 %
+Brim          5 mm for "body", "cover" and "handle" if corners tend to lift.
+
+
+PLEASE CHECK
+------------
+- The two prongs below "body" are straight, and the layers hold together well.
+- The gap between the prongs and all screw holes are free of strings.
+- The edge on the open side of "body" is flat. A seal is pressed onto it.

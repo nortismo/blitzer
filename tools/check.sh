@@ -7,6 +7,7 @@
 #                                Markdown, and commits after FROM (default: origin/main)
 #   tools/check.sh test          tests on the PC
 #   tools/check.sh build         firmware
+#   tools/check.sh housing       3D model of the housing: build, collisions, pictures
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,11 +36,21 @@ run_tests() {
     tools/preview_ticket.py --out test/host/build/ticket.png
 }
 
+check_housing() {
+    # OpenSCAD draws pictures only with a display, so start a virtual one if there is none.
+    if [[ -n ${DISPLAY:-} ]]; then
+        tools/check_housing.py
+    else
+        xvfb-run --auto-servernum tools/check_housing.py
+    fi
+}
+
 case "${1:-}" in
     lint) lint_code && lint_text ;;
     lint-code) lint_code ;;
     lint-text) lint_text "${2:-}" ;;
     test) run_tests ;;
     build) idf.py build ;;
+    housing) check_housing ;;
     *) sed -n '2,/^set/{/^set/d;s/^# \{0,1\}//;p}' "$0"; exit 2 ;;
 esac

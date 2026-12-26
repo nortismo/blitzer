@@ -13,6 +13,7 @@ catch the problem, and run the slower ones before calling the work finished.
 | Tests on the PC: `tools/check.sh test` | Errors in logic that needs no hardware | Agent, pipeline | Works |
 | [Ticket preview](#ticket-preview) as PNG | Layout and dithering problems, without using paper | Agent looks at the image, user judges the result | Works |
 | Firmware build: `tools/check.sh build` | Compiler errors, firmware too large | Agent, pipeline | Works |
+| [Housing](#housing): `tools/check.sh housing` | Parts that overlap or are too large to print, forgotten openings | Agent looks at the pictures, pipeline, user judges the look | Works |
 | Flash and read the serial log | Crashes, driver and timing problems | Agent, with the board connected | Works |
 | Test on the device | Flash, photo and print quality | User, guided by the agent | Works |
 
@@ -48,6 +49,28 @@ without arguments, look at `docs/schematic.svg`, and commit both:
 tools/draw_schematic.py
 ```
 
+### Housing
+
+The 3D model is code for [OpenSCAD](https://openscad.org/), in `housing/`. All sizes are in
+[dimensions.scad](../housing/dimensions.scad); sizes marked `ESTIMATE` have neither a drawing nor a
+measurement, and the check lists them.
+
+```sh
+tools/check.sh housing
+```
+
+This builds every printed part, looks for overlaps between all parts, counts the openings in the closed housing, and
+renders pictures. The results are in `captures/housing/`, which Git ignores: `.stl` files for printing, `.png` files to look at, and `gasket.svg`, the pattern for the seal in its real size.
+
+**For the person with the 3D printer:** send `captures/housing/blitzer-print-files.zip`. The check creates it when it finds
+no problem. It contains all parts and [instructions](../housing/print-instructions.txt).
+
+**Pictures of the manual:** [assembly.md](assembly.md) shows copies of some pictures. After a visible change of the model, renew them:
+
+```sh
+for picture in docs/pictures/*.png; do cp "captures/housing/$(basename "$picture")" docs/pictures/; done
+```
+
 ### Simulating problems
 
 - **Printer does not accept tickets:** set another port with `idf.py menuconfig` under
@@ -64,6 +87,7 @@ GitHub Actions checks every pull request and every push to `main`, see
 2. **Test:** the tests that run on the PC.
 3. **Build:** the firmware for the ESP32-S3, kept as a downloadable file. It contains a
    placeholder password, so it cannot reach our printer.
+4. **Housing:** the check of the 3D model. Its STL files and pictures are kept as a download.
 
 Principles:
 
