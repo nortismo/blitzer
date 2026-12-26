@@ -1,6 +1,12 @@
 # ESP-IDF toolchain, pinned so that every build uses the same compiler and SDK.
 FROM espressif/idf:v5.5.7
 
+# Tools for the PC tests, linting and the ticket preview, see tools/check.sh.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        clang-format cmake cppcheck fonts-dejavu-core python3-pil \
+    && rm -rf /var/lib/apt/lists/*
+
 # `idf.py` that works in any shell, including the non-interactive ones agents use,
 # without sourcing export.sh first.
 COPY idf.py /usr/local/bin/idf.py

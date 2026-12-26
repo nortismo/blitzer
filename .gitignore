@@ -11,3 +11,6 @@ __pycache__/
 
 # Wi-Fi name and password
 wifi_secrets.h
+
+# Linters installed by npm
+node_modules/

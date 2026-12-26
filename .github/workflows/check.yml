@@ -1,0 +1,59 @@
+# Runs the same checks as tools/check.sh does locally, see docs/development.md.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  text:
+    name: Markdown and commit messages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # All commits, to check their messages.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # As in .devcontainer/devcontainer.json.
+      - run: npm ci
+      - run: tools/check.sh lint-text "$FROM"
+        env:
+          FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+  firmware:
+    name: Code, tests and firmware
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Git refuses a folder that belongs to another user, here the one outside the container.
+      RUN: >-
+        docker run --rm -v ${{ github.workspace }}:/work -w /work
+        -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=*
+        blitzer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the image of the devcontainer
+        run: docker build --tag blitzer .devcontainer
+      - run: $RUN tools/check.sh lint-code
+      - run: $RUN tools/check.sh test
+      - name: Use the placeholder password
+        run: cp --verbose components/printer/wifi_secrets.h.example components/printer/wifi_secrets.h
+      - run: $RUN tools/check.sh build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware-with-placeholder-password
+          path: |
+            build/blitzer.bin
+            build/bootloader/bootloader.bin
+            build/partition_table/partition-table.bin
+            build/flash_args
