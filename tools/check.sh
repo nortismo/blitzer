@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # All automatic checks, used locally and by the pipeline. See docs/development.md.
 #
-#   tools/check.sh lint          code, Markdown and commit messages
-#   tools/check.sh lint-code     C format and static analysis
+#   tools/check.sh lint          code, schematic, Markdown and commit messages
+#   tools/check.sh lint-code     C format, static analysis, schematic against firmware
 #   tools/check.sh lint-text [FROM]
 #                                Markdown, and commits after FROM (default: origin/main)
 #   tools/check.sh test          tests on the PC
@@ -17,6 +17,7 @@ lint_code() {
     clang-format --dry-run --Werror "${files[@]}"
     cppcheck --quiet --error-exitcode=1 --std=c11 --inline-suppr \
         --enable=warning,style,performance,portability "${files[@]}"
+    tools/draw_schematic.py --check
 }
 
 lint_text() {

@@ -9,6 +9,7 @@ catch the problem, and run the slower ones before calling the work finished.
 | Loop | Catches | Who runs it | Status |
 | --- | --- | --- | --- |
 | Format and lint: `tools/check.sh lint` | Style problems, common mistakes | Agent, pipeline | Works |
+| Schematic: `tools/check.sh lint` | [Schematic](hardware.md#wiring-and-power) and firmware use different pins, or the picture is outdated | Agent, pipeline | Works |
 | Tests on the PC: `tools/check.sh test` | Errors in logic that needs no hardware | Agent, pipeline | Works |
 | [Ticket preview](#ticket-preview) as PNG | Layout and dithering problems, without using paper | Agent looks at the image, user judges the result | Works |
 | Firmware build: `tools/check.sh build` | Compiler errors, firmware too large | Agent, pipeline | Works |
@@ -38,6 +39,15 @@ tools/preview_ticket.py [image]
 
 The result is `captures/ticket.png`, which Git ignores.
 
+### Schematic
+
+[draw_schematic.py](../tools/draw_schematic.py) holds the connections and draws the picture. After a change, run it
+without arguments, look at `docs/schematic.svg`, and commit both:
+
+```sh
+tools/draw_schematic.py
+```
+
 ### Simulating problems
 
 - **Printer does not accept tickets:** set another port with `idf.py menuconfig` under
@@ -49,7 +59,7 @@ The result is `captures/ticket.png`, which Git ignores.
 GitHub Actions checks every pull request and every push to `main`, see
 [check.yml](../.github/workflows/check.yml):
 
-1. **Lint:** C formatting (`clang-format`) and static analysis (`cppcheck`), Markdown
+1. **Lint:** C formatting (`clang-format`) and static analysis (`cppcheck`), the schematic, Markdown
    (`markdownlint`), and commit messages (`commitlint`).
 2. **Test:** the tests that run on the PC.
 3. **Build:** the firmware for the ESP32-S3, kept as a downloadable file. It contains a
