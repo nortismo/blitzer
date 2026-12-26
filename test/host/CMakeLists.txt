@@ -33,5 +33,10 @@ target_include_directories(test_trigger PRIVATE ${COMPONENTS}/trigger/include
 target_link_libraries(test_trigger unity)
 add_test(NAME trigger COMMAND test_trigger)
 
+add_executable(test_flash test_flash.c ${COMPONENTS}/capture/flash_rules.c)
+target_include_directories(test_flash PRIVATE ${COMPONENTS}/capture)
+target_link_libraries(test_flash unity)
+add_test(NAME flash COMMAND test_flash)
+
 add_executable(draw_ticket draw_ticket.c)
 target_link_libraries(draw_ticket ticket)

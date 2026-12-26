@@ -1,10 +1,8 @@
 #include "capture.h"
 
-#include "driver/gpio.h"
 #include "esp_camera.h"
 #include "esp_check.h"
-
-#define PIN_FLASH GPIO_NUM_12
+#include "flash.h"
 
 static const char *TAG = "capture";
 
@@ -38,20 +36,19 @@ static const camera_config_t CAMERA = {
 
 static camera_fb_t *frame;
 
-esp_err_t capture_keep_flash_off(void)
+esp_err_t capture_init_flash(void)
 {
-    // Low before the pin becomes an output, so the flash cannot light up here.
-    ESP_RETURN_ON_ERROR(gpio_set_level(PIN_FLASH, 0), TAG, "flash level");
-    const gpio_config_t flash = {
-        .pin_bit_mask = 1ULL << PIN_FLASH,
-        .mode = GPIO_MODE_INPUT_OUTPUT,  // Input too, to read the level back.
-    };
-    return gpio_config(&flash);
+    return flash_init();
 }
 
 int capture_flash_level(void)
 {
-    return gpio_get_level(PIN_FLASH);
+    return flash_level();
+}
+
+int64_t capture_flash_on_time_us(void)
+{
+    return flash_on_time_us();
 }
 
 esp_err_t capture_start(void)
@@ -61,6 +58,9 @@ esp_err_t capture_start(void)
 
 esp_err_t capture_take(capture_photo_t *photo)
 {
+    // At the moment of the press, not matched to the exposure (issue 3).
+    *photo = (capture_photo_t){.flash = flash_fire()};
+
     // The first frame may be older than the press, and the second one may have begun
     // before it.
     for (int i = 0; i < 2; i++) {
@@ -70,7 +70,9 @@ esp_err_t capture_take(capture_photo_t *photo)
     }
     frame = esp_camera_fb_get();
     ESP_RETURN_ON_FALSE(frame, ESP_ERR_TIMEOUT, TAG, "the camera sends no image");
-    *photo = (capture_photo_t){frame->buf, (int)frame->width, (int)frame->height};
+    photo->pixels = frame->buf;
+    photo->width = (int)frame->width;
+    photo->height = (int)frame->height;
     return ESP_OK;
 }
 

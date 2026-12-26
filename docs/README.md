@@ -27,6 +27,7 @@ record and set the status of the old one to "Superseded by NNNN".
 - [0003: Experiments first, then specs](decisions/0003-experiments-before-specs.md)
 - [0004: Print over the ESP32's own Wi-Fi](decisions/0004-print-over-own-wifi.md)
 - [0005: Draw the whole ticket in the firmware](decisions/0005-draw-the-whole-ticket.md)
+- [0006: Print without flash during the pause](decisions/0006-print-without-flash-during-the-pause.md)
 
 ## Experiments
 

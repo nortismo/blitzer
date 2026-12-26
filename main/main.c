@@ -15,6 +15,7 @@ static const char *TAG = "blitzer";
 typedef struct {
     uint8_t *work;
     uint8_t *dots;
+    bool flash;
     int64_t photo_taken;
     int64_t ticket_drawn;
 } job_t;
@@ -23,7 +24,9 @@ static bool make_ticket(void *context)
 {
     job_t *job = context;
     capture_photo_t photo;
-    if (capture_take(&photo) != ESP_OK) {
+    const esp_err_t err = capture_take(&photo);
+    job->flash = photo.flash;
+    if (err != ESP_OK) {
         return false;
     }
     job->photo_taken = esp_timer_get_time();
@@ -62,12 +65,17 @@ static void handle_press(job_t *job, int64_t pressed)
                      (end - job->ticket_drawn) / 1000);
             break;
     }
-    ESP_LOGI(TAG, "flash signal %d", capture_flash_level());
+    if (job->flash) {
+        ESP_LOGI(TAG, "flash used, on for %lld ms, signal %d",
+                 capture_flash_on_time_us() / 1000, capture_flash_level());
+    } else {
+        ESP_LOGI(TAG, "flash not used, signal %d", capture_flash_level());
+    }
 }
 
 static esp_err_t start(job_t *job)
 {
-    ESP_RETURN_ON_ERROR(capture_keep_flash_off(), TAG, "flash pin");
+    ESP_RETURN_ON_ERROR(capture_init_flash(), TAG, "flash pin");
     ESP_RETURN_ON_ERROR(trigger_start(), TAG, "button");
     job->work = heap_caps_malloc(TICKET_PHOTO_BYTES, MALLOC_CAP_SPIRAM);
     job->dots = heap_caps_malloc(TICKET_DOTS_BYTES, MALLOC_CAP_SPIRAM);

@@ -3,9 +3,9 @@
 A miniature speed camera for a carnival costume. Press the button and it fires a
 flash, takes a photo and prints a (fake) speeding ticket on a mobile label printer.
 
-**Status:** the first firmware takes a photo at the press of the button and prints a simple
-ticket. It is built and tested on the PC, but has not printed on the real device yet. The flash
-is not used yet. Open work is in the [issues](https://github.com/nortismo/blitzer/issues).
+**Status:** the firmware fires the flash at the press of the button, takes a photo and prints a
+simple ticket. This works on the real device. The flash is not yet matched to the exposure of the
+photo. Open work is in the [issues](https://github.com/nortismo/blitzer/issues).
 
 ## Hardware
 
