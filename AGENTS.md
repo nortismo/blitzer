@@ -19,12 +19,13 @@ when the task touches it: [docs/hardware.md](docs/hardware.md) for parts and wir
   the vendor documentation or measure them, and record the source.
 - Commit messages and pull request titles follow Conventional Commits. Use the skills in
   `.claude/skills/` for commits, pull requests and issues.
-- Commit, push, and open pull requests or issues only when the user asks for it.
+- Commit, push, and open pull requests only when the user asks for it. Issues are different,
+  see [open points](#open-points).
 
 ## Way of working
 
 1. Test risky hardware with a small experiment first. Record it in `docs/experiments/`
-   and close the open point it answers in `docs/architecture.md`.
+   and update the issue it answers.
 2. Plan features with OpenSpec. The user reviews the proposal before any code is written.
 3. Implement in small steps, then test on the hardware together with the user.
 4. Record important choices as a decision in `docs/decisions/`, after the user agrees.
@@ -34,6 +35,21 @@ the affected docs in the same commit as the change.
 
 The user wants to learn agentic coding along the way: briefly explain new
 techniques when they are first used.
+
+### Open points
+
+Open decisions and open implementation points live in
+[GitHub issues](https://github.com/nortismo/blitzer/issues), not in the docs. Keep them up to
+date without being asked, using the `github-issue` skill and `gh`:
+
+- **Before starting work:** read the issues it touches with `gh issue list` and
+  `gh issue view <number>`.
+- **When something stays open,** such as a decision, a postponed test or a known gap: add it to
+  the matching issue, or create one if none fits.
+- **When work makes progress:** tick the results that were checked, and add new findings.
+- **When everything under "Done when" is checked:** close the issue with a short comment that
+  says how it was checked. Leave it open while a test on the device is missing.
+- **At the end:** tell the user which issues were created, changed or closed.
 
 ## Check your own work
 
@@ -52,5 +68,6 @@ under feedback loops in [docs/development.md](docs/development.md).
 
 Run `idf.py` directly; the wrapper in the container loads the ESP-IDF environment.
 
+- Check: `tools/check.sh lint`, `tools/check.sh test`, `tools/check.sh build`
 - Build: `idf.py build`
 - Flash: `idf.py -p /dev/ttyACM0 flash` (check the port with `ls /dev/ttyACM*`)
